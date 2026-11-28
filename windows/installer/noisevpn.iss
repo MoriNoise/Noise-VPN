@@ -92,6 +92,9 @@ Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags
 [Run]
 ; shellexec so it still launches when "run as administrator" is on.
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent shellexec
+; In-app update: the app runs this setup with /SILENT /RELAUNCH=1 and exits;
+; open the new version again when the files are in place.
+Filename: "{app}\{#AppExeName}"; Flags: nowait shellexec; Check: RelaunchAfterUpdate
 
 [Code]
 { Close the app AND anything it started from the install folder (xray.exe,
@@ -122,6 +125,12 @@ begin
     '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "' + Cmd + '"',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Sleep(800);
+end;
+
+{ True only for the in-app updater's silent run (/RELAUNCH=1). }
+function RelaunchAfterUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

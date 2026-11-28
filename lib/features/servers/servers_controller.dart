@@ -407,8 +407,13 @@ class PingController extends Notifier<Map<String, PingResult>> {
   static const _storeKey = 'ping.results';
   static const _maxSaved = 500;
 
-  bool _running = false;
   final _single = <String>{};
+
+  /// Servers queued or being tested by a group test.
+  final _pending = <String>{};
+
+  /// Group tests (all, or one subscription) run one after another.
+  Future<void> _queue = Future<void>.value();
 
   @override
   Map<String, PingResult> build() {
@@ -433,8 +438,8 @@ class PingController extends Notifier<Map<String, PingResult>> {
     }
   }
 
-  /// True while "Test ping" for all servers is running.
-  bool get isRunning => _running;
+  /// True while a group test ("Test ping" or a subscription's) is queued or running.
+  bool get isRunning => _pending.isNotEmpty;
 
   void _set(String id, int? ms, {required bool testing}) {
     state = {
@@ -489,55 +494,46 @@ class PingController extends Notifier<Map<String, PingResult>> {
     }
   }
 
-  /// Ping every server ("Test ping").
+  /// Ping a group of servers: every visible one ("Test ping") or one
+  /// subscription's. Servers already waiting for a result are skipped; a
+  /// group asked for while another one runs waits for it.
   Future<void> testAll(List<VpnServer> servers) async {
-    if (_running || servers.isEmpty) return;
-    final targets = [...servers];
+    final seen = <String>{};
+    final targets = [
+      for (final s in servers)
+        if (seen.add(s.id) && !_pending.contains(s.id) && !_single.contains(s.id)) s,
+    ];
+    if (targets.isEmpty) return;
     final backend = ref.read(vpnBackendProvider);
     final batch = ref.read(batchPingerProvider);
     final batchReady = await batch.isAvailable();
     if (!batchReady && !backend.isSupported) return;
-    _running = true;
+    // Checked again: another call may have taken some of them meanwhile.
+    targets.removeWhere((s) => _pending.contains(s.id) || _single.contains(s.id));
+    if (targets.isEmpty) return;
+    final ids = {for (final s in targets) s.id};
+    _pending.addAll(ids);
 
     state = {
       ...state,
       for (final s in targets) s.id: PingResult(ms: state[s.id]?.ms, testing: true, at: state[s.id]?.at),
     };
 
+    final previous = _queue;
+    final done = Completer<void>();
+    _queue = done.future;
     try {
-      if (batchReady) {
-        var answered = 0;
-        final ran = await batch.run(targets, timeout: timeout, onResult: (id, ms) {
-          if (ms != null) answered++;
-          _set(id, ms, testing: false);
-        });
-        if (ran && (answered > 0 || !backend.isSupported || targets.length == 1)) return;
-        // Nothing answered: make sure the batch engine itself isn't the
-        // problem before reporting every server as down.
-        if (ran) {
-          final check = await _pluginProbe(backend, targets.first);
-          if (check == null) {
-            _set(targets.first.id, null, testing: false);
-            return;
-          }
-        }
-        for (final s in targets) {
-          _set(s.id, state[s.id]?.ms, testing: true);
-        }
-      }
-
-      if (!backend.isSupported) return;
-      for (final server in targets) {
-        _set(server.id, state[server.id]?.ms, testing: true);
-        _set(server.id, await _pluginProbe(backend, server), testing: false);
-      }
+      await previous;
+      await _runGroup(targets, backend, batch, batchReady);
     } finally {
-      _running = false;
+      // The next group may start; nothing below can hold it up.
+      done.complete();
+      _pending.removeAll(ids);
       // Never leave a spinner behind.
-      if (state.values.any((p) => p.testing)) {
+      if (ids.any((id) => state[id]?.testing ?? false)) {
         state = {
           for (final e in state.entries)
-            e.key: e.value.testing && !_single.contains(e.key)
+            e.key: e.value.testing && ids.contains(e.key) && !_single.contains(e.key)
                 ? PingResult(ms: e.value.ms, testing: false, at: e.value.at)
                 : e.value,
         };
@@ -545,10 +541,66 @@ class PingController extends Notifier<Map<String, PingResult>> {
       await _save();
     }
   }
+
+  Future<void> _runGroup(List<VpnServer> targets, VpnBackend backend, BatchPinger batch, bool batchReady) async {
+    if (batchReady) {
+      var answered = 0;
+      final ran = await batch.run(targets, timeout: timeout, onResult: (id, ms) {
+        if (ms != null) answered++;
+        _set(id, ms, testing: false);
+      });
+      if (ran && (answered > 0 || !backend.isSupported || targets.length == 1)) return;
+      // Nothing answered: make sure the batch engine itself isn't the
+      // problem before reporting every server as down.
+      if (ran) {
+        final check = await _pluginProbe(backend, targets.first);
+        if (check == null) {
+          _set(targets.first.id, null, testing: false);
+          return;
+        }
+      }
+      for (final s in targets) {
+        _set(s.id, state[s.id]?.ms, testing: true);
+      }
+    }
+
+    if (!backend.isSupported) return;
+    for (final server in targets) {
+      _set(server.id, state[server.id]?.ms, testing: true);
+      _set(server.id, await _pluginProbe(backend, server), testing: false);
+    }
+  }
 }
 
 final pingControllerProvider =
     NotifierProvider<PingController, Map<String, PingResult>>(PingController.new);
+
+// ── Collapsed subscriptions ──────────────────────────────────────────────
+
+/// Subscriptions (and the local configs group) the user folded away, shared
+/// by Home's server panel and Servers. "Test ping" skips them.
+class CollapsedSourcesController extends Notifier<Set<String>> {
+  static const _key = 'servers.collapsed';
+
+  @override
+  Set<String> build() => {...?ref.watch(sharedPreferencesProvider).getStringList(_key)};
+
+  void toggle(String sourceId) {
+    final next = {...state};
+    if (!next.remove(sourceId)) next.add(sourceId);
+    state = next;
+    ref.read(sharedPreferencesProvider).setStringList(_key, next.toList());
+  }
+}
+
+final collapsedSourcesProvider =
+    NotifierProvider<CollapsedSourcesController, Set<String>>(CollapsedSourcesController.new);
+
+/// Servers of the groups that are open: what "Test ping" tests.
+List<VpnServer> expandedServers(ServersData data, Set<String> collapsed) => [
+      for (final source in data.sources)
+        if (!collapsed.contains(source.id)) ...source.servers,
+    ];
 
 // ── Selection ─────────────────────────────────────────────────────────────
 

@@ -7,6 +7,9 @@ import '../format.dart';
 /// still right inside each piece of text.
 String rtl(String text) => '\u202B$text\u202C';
 
+/// What the split tunnel chip on Home says.
+enum SplitSummary { off, only, bypass }
+
 /// All user-facing text. A missing translation is a compile error,
 /// because both languages implement the same abstract members.
 abstract class S {
@@ -260,6 +263,75 @@ abstract class S {
   String get searchLocations;
   String get noMatches;
   String get manageServers;
+  // Home mode bar
+  String get proxyAddress;
+  String get modeSwitchHint;
+  // Subscription groups
+  String get collapse;
+  String get expand;
+  String get pingGroup;
+  // Windows split tunnel
+  String get splitTunnel;
+  String get splitTunnelHint;
+  String get splitOff;
+  String get splitOnly;
+  String get splitBypass;
+  String get splitOffHint;
+  String get splitOnlyHint;
+  String get splitBypassHint;
+  String splitSummary(SplitSummary mode, int count);
+  String get splitPresets;
+  String get splitPrograms;
+  String get splitEmpty;
+  String get splitAddLabel;
+  String get splitAddHint;
+  String get splitRunning;
+  String get splitRunningEmpty;
+  String get splitGameTip;
+  String get splitNeedsFast;
+  String get splitUseFast;
+  String get splitProxyNote;
+  String get splitEmptyOnlyNote;
+  String get splitApplied;
+  // Updates
+  String get updateTitle;
+  String get updateAvailableTitle;
+  String updateBuild(int build);
+  String updateCurrent(String version);
+  String get updateWindowsNote;
+  String get updateBrowserNote;
+  String get updateDevNote;
+  String get updateInstall;
+  String get updateDownload;
+  String get updateLater;
+  String get updateSkip;
+  String get updateGithub;
+  String updateDownloading(int? percent);
+  String get updateVerifying;
+  String get updateInstalling;
+  String get updateErrNetwork;
+  String get updateErrCorrupt;
+  String get updateErrInstall;
+  String get updateUpToDate;
+  String get updateNoRelease;
+  String get updateCheck;
+  String get updateAutoCheck;
+  String get updateAutoCheckHint;
+  String updatePill(int build);
+  // QR
+  String get scanQr;
+  String get qrScanTitle;
+  String get qrScanHint;
+  String get qrFromImage;
+  String get qrNotFound;
+  String get qrNoPermission;
+  String get qrNoCamera;
+  String get qrCameraError;
+  String get torch;
+  String get showQr;
+  String get qrShareHint;
+  String get qrTooLong;
+  String get copyLink;
 }
 
 class _En extends S {
@@ -502,6 +574,74 @@ class _En extends S {
   @override String get searchLocations => 'Search locations';
   @override String get noMatches => 'No locations match your search.';
   @override String get manageServers => 'Add or edit subscriptions';
+  @override String get proxyAddress => 'Proxy';
+  @override String get modeSwitchHint => 'Switching reconnects right away.';
+  @override String get collapse => 'Collapse';
+  @override String get expand => 'Expand';
+  @override String get pingGroup => 'Test ping for this subscription';
+  @override String get splitTunnel => 'Split tunnel (gaming)';
+  @override String get splitTunnelHint => 'Choose which Windows programs use the VPN';
+  @override String get splitOff => 'All programs';
+  @override String get splitOnly => 'Only selected';
+  @override String get splitBypass => 'Except selected';
+  @override String get splitOffHint => 'Every program goes through the VPN.';
+  @override String get splitOnlyHint => 'Only these programs use the VPN. The rest of Windows connects directly with your normal DNS, so games and local sites stay fast. Good for Discord and games.';
+  @override String get splitBypassHint => 'Everything uses the VPN except these programs.';
+  @override String splitSummary(SplitSummary mode, int count) => switch (mode) {
+        SplitSummary.off => 'All programs via VPN',
+        SplitSummary.only => count == 1 ? 'Only 1 program via VPN' : 'Only $count programs via VPN',
+        SplitSummary.bypass => count == 1 ? 'All except 1 program' : 'All except $count programs',
+      };
+  @override String get splitPresets => 'Quick add';
+  @override String get splitPrograms => 'Programs';
+  @override String get splitEmpty => 'No programs yet. Add Discord or a game.';
+  @override String get splitAddLabel => 'Program';
+  @override String get splitAddHint => 'e.g. VALORANT-Win64-Shipping.exe';
+  @override String get splitRunning => 'Pick from running programs';
+  @override String get splitRunningEmpty => 'No other programs are running.';
+  @override String get splitGameTip => 'Games with a launcher: start the game, then add its own process from the running programs.';
+  @override String get splitNeedsFast => 'Split tunnel works with the sing-box (fast) TUN engine.';
+  @override String get splitUseFast => 'Use sing-box';
+  @override String get splitProxyNote => 'In proxy mode only the programs you set the proxy in use it. Split tunnel is for VPN (TUN) mode.';
+  @override String get splitEmptyOnlyNote => 'Nothing is selected yet, so every program still goes through the VPN.';
+  @override String get splitApplied => 'Reconnecting with the new setting…';
+  @override String get updateTitle => 'Updates';
+  @override String get updateAvailableTitle => 'A new version is ready';
+  @override String updateBuild(int build) => 'Build $build';
+  @override String updateCurrent(String version) => 'You have $version';
+  @override String get updateWindowsNote => 'The installer is downloaded and checked, then installed. If you are connected, the VPN disconnects; the app closes and opens again by itself. Your settings and servers stay.';
+  @override String get updateBrowserNote => 'Your browser downloads the file. Open it to install; your settings and servers stay.';
+  @override String get updateDevNote => "This is a local build, so it can't tell which release it matches.";
+  @override String get updateInstall => 'Download and install';
+  @override String get updateDownload => 'Download';
+  @override String get updateLater => 'Later';
+  @override String get updateSkip => 'Skip this version';
+  @override String get updateGithub => 'GitHub page';
+  @override String updateDownloading(int? percent) => percent == null ? 'Downloading…' : 'Downloading… $percent%';
+  @override String get updateVerifying => 'Checking the file…';
+  @override String get updateInstalling => 'Starting the installer…';
+  @override String get updateErrNetwork => "Couldn't reach GitHub. Try again, or get it from the GitHub page.";
+  @override String get updateErrCorrupt => "The downloaded file didn't check out. Try again.";
+  @override String get updateErrInstall => "The installer didn't start. Get it from the GitHub page.";
+  @override String get updateUpToDate => 'You have the latest version.';
+  @override String get updateNoRelease => 'No release for this platform yet.';
+  @override String get updateCheck => 'Check for updates';
+  @override String get updateAutoCheck => 'Check automatically';
+  @override String get updateAutoCheckHint => 'From GitHub, when the app opens and every 6 hours.';
+  @override String updatePill(int build) => 'New version · build $build';
+  @override String get scanQr => 'Scan QR';
+  @override String get qrScanTitle => 'Scan a QR code';
+  @override String get qrScanHint => 'Point the camera at a config or subscription QR code.';
+  @override String get qrFromImage => 'From an image';
+  @override String get qrNotFound => 'No QR code found in that image.';
+  @override String get qrNoPermission => 'Camera access is off. Allow it for Noise VPN in system settings.';
+  @override String get qrNoCamera => 'No camera found on this device.';
+  @override String get qrCameraError => "The camera couldn't start.";
+  @override String get torch => 'Flashlight';
+  @override String get showQr => 'Show QR code';
+  @override String get qrShareHint => 'Scan it with Noise VPN on another device.';
+  @override String get qrTooLong => 'Too long for a QR code. Copy the link instead.';
+  @override String get copyLink => 'Copy link';
 }
 
 class _Fa extends S {
@@ -743,4 +883,72 @@ class _Fa extends S {
   @override String get searchLocations => rtl('جستجوی لوکیشن');
   @override String get noMatches => rtl('لوکیشنی با این جستجو پیدا نشد.');
   @override String get manageServers => rtl('افزودن یا ویرایش اشتراک‌ها');
+  @override String get proxyAddress => rtl('پروکسی');
+  @override String get modeSwitchHint => rtl('با عوض کردن، اتصال همون لحظه دوباره برقرار می‌شه.');
+  @override String get collapse => rtl('جمع کردن');
+  @override String get expand => rtl('باز کردن');
+  @override String get pingGroup => rtl('تست پینگ این اشتراک');
+  @override String get splitTunnel => rtl('تونل انتخابی (گیمینگ)');
+  @override String get splitTunnelHint => rtl('انتخاب کن کدوم برنامه‌های ویندوز از VPN رد بشن');
+  @override String get splitOff => rtl('همه‌ی برنامه‌ها');
+  @override String get splitOnly => rtl('فقط انتخابی‌ها');
+  @override String get splitBypass => rtl('به‌جز انتخابی‌ها');
+  @override String get splitOffHint => rtl('همه‌ی برنامه‌ها از VPN رد می‌شن.');
+  @override String get splitOnlyHint => rtl('فقط همین برنامه‌ها از VPN رد می‌شن. بقیه‌ی ویندوز مستقیم و با DNS معمولی خودت وصل می‌شه، پس بازی‌ها و سایت‌های داخلی سریع می‌مونن. مناسب دیسکورد و بازی.');
+  @override String get splitBypassHint => rtl('همه‌چی از VPN رد می‌شه به‌جز همین برنامه‌ها.');
+  @override String splitSummary(SplitSummary mode, int count) => rtl(switch (mode) {
+        SplitSummary.off => 'همه‌ی برنامه‌ها با VPN',
+        SplitSummary.only => 'فقط ${n('$count')} برنامه با VPN',
+        SplitSummary.bypass => 'همه به‌جز ${n('$count')} برنامه',
+      });
+  @override String get splitPresets => rtl('افزودن سریع');
+  @override String get splitPrograms => rtl('برنامه‌ها');
+  @override String get splitEmpty => rtl('هنوز برنامه‌ای نیست. دیسکورد یا یه بازی اضافه کن.');
+  @override String get splitAddLabel => rtl('برنامه');
+  @override String get splitAddHint => 'e.g. VALORANT-Win64-Shipping.exe';
+  @override String get splitRunning => rtl('انتخاب از برنامه‌های در حال اجرا');
+  @override String get splitRunningEmpty => rtl('برنامه‌ی دیگه‌ای در حال اجرا نیست.');
+  @override String get splitGameTip => rtl('بازی‌هایی که لانچر دارن: اول خود بازی رو اجرا کن، بعد پروسه‌ی خودش رو از برنامه‌های در حال اجرا اضافه کن.');
+  @override String get splitNeedsFast => rtl('تونل انتخابی با موتور TUN سریع (sing-box) کار می‌کنه.');
+  @override String get splitUseFast => rtl('استفاده از sing-box');
+  @override String get splitProxyNote => rtl('توی حالت پروکسی فقط برنامه‌هایی که پروکسی رو توشون تنظیم کردی ازش رد می‌شن. تونل انتخابی برای حالت VPN (TUN) هست.');
+  @override String get splitEmptyOnlyNote => rtl('هنوز چیزی انتخاب نشده، پس فعلاً همه‌ی برنامه‌ها از VPN رد می‌شن.');
+  @override String get splitApplied => rtl('با تنظیم جدید دوباره وصل می‌شه…');
+  @override String get updateTitle => rtl('به‌روزرسانی');
+  @override String get updateAvailableTitle => rtl('نسخه‌ی جدید آماده‌ست');
+  @override String updateBuild(int build) => rtl('بیلد ${n('$build')}');
+  @override String updateCurrent(String version) => rtl('نسخه‌ی فعلی: ${n(version)}');
+  @override String get updateWindowsNote => rtl('فایل نصب دانلود و بررسی می‌شه و بعد نصب می‌شه. اگه وصلی، VPN قطع می‌شه؛ اپ بسته می‌شه و خودش دوباره باز می‌شه. تنظیمات و سرورها سر جاشون می‌مونن.');
+  @override String get updateBrowserNote => rtl('مرورگر فایل رو دانلود می‌کنه. بازش کن تا نصب بشه؛ تنظیمات و سرورها سر جاشون می‌مونن.');
+  @override String get updateDevNote => rtl('این نسخه محلی بیلد شده، برای همین نمی‌دونه با کدوم ریلیز یکیه.');
+  @override String get updateInstall => rtl('دانلود و نصب');
+  @override String get updateDownload => rtl('دانلود');
+  @override String get updateLater => rtl('بعداً');
+  @override String get updateSkip => rtl('این نسخه رو نمی‌خوام');
+  @override String get updateGithub => rtl('صفحه‌ی گیت‌هاب');
+  @override String updateDownloading(int? percent) => rtl(percent == null ? 'در حال دانلود…' : 'در حال دانلود… ${n('$percent')}٪');
+  @override String get updateVerifying => rtl('در حال بررسی فایل…');
+  @override String get updateInstalling => rtl('در حال اجرای نصب‌کننده…');
+  @override String get updateErrNetwork => rtl('به گیت‌هاب وصل نشد. دوباره امتحان کن، یا از صفحه‌ی گیت‌هاب بگیرش.');
+  @override String get updateErrCorrupt => rtl('فایل دانلودشده سالم نبود. دوباره امتحان کن.');
+  @override String get updateErrInstall => rtl('نصب‌کننده اجرا نشد. از صفحه‌ی گیت‌هاب بگیرش.');
+  @override String get updateUpToDate => rtl('آخرین نسخه رو داری.');
+  @override String get updateNoRelease => rtl('هنوز ریلیزی برای این پلتفرم نیست.');
+  @override String get updateCheck => rtl('بررسی به‌روزرسانی');
+  @override String get updateAutoCheck => rtl('بررسی خودکار');
+  @override String get updateAutoCheckHint => rtl('از گیت‌هاب، موقع باز شدن اپ و هر ۶ ساعت.');
+  @override String updatePill(int build) => rtl('نسخه‌ی جدید · بیلد ${n('$build')}');
+  @override String get scanQr => rtl('اسکن QR');
+  @override String get qrScanTitle => rtl('اسکن کد QR');
+  @override String get qrScanHint => rtl('دوربین رو روی QR کانفیگ یا اشتراک بگیر.');
+  @override String get qrFromImage => rtl('از روی عکس');
+  @override String get qrNotFound => rtl('توی این عکس QR پیدا نشد.');
+  @override String get qrNoPermission => rtl('دسترسی دوربین خاموشه. از تنظیمات سیستم به Noise VPN اجازه بده.');
+  @override String get qrNoCamera => rtl('دوربینی روی این دستگاه پیدا نشد.');
+  @override String get qrCameraError => rtl('دوربین روشن نشد.');
+  @override String get torch => rtl('چراغ‌قوه');
+  @override String get showQr => rtl('نمایش کد QR');
+  @override String get qrShareHint => rtl('با Noise VPN روی یه دستگاه دیگه اسکنش کن.');
+  @override String get qrTooLong => rtl('برای QR خیلی طولانیه. به‌جاش لینک رو کپی کن.');
+  @override String get copyLink => rtl('کپی لینک');
 }

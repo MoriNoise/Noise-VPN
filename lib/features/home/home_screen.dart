@@ -19,6 +19,7 @@ import '../shell/shell_tab.dart';
 import '../vpn/vpn_backend.dart';
 import '../vpn/vpn_controller.dart';
 import 'connect_button.dart';
+import 'mode_bar.dart';
 import 'server_panel.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -69,7 +70,7 @@ class HomeScreen extends ConsumerWidget {
         builder: (context, c) {
           final plan = planSource == null ? null : _PlanCard(source: planSource, compact: true);
           // Very short screens (landscape phones) still get a scroll view.
-          if (c.maxHeight < (plan == null ? 540 : 620)) {
+          if (c.maxHeight < (plan == null ? 590 : 670)) {
             return PageFrame(
               title: s.navHome,
               subtitle: s.homeSubtitle,
@@ -78,6 +79,8 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   if (notice != null) ...[notice, const SizedBox(height: 12)],
                   SizedBox(height: 330, child: _ConnectPanel(supported: supported)),
+                  const SizedBox(height: 10),
+                  const ModeBar(center: true),
                   const SizedBox(height: 10),
                   location,
                   const SizedBox(height: 10),
@@ -97,6 +100,8 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 10),
                 if (notice != null) ...[notice, const SizedBox(height: 10)],
                 Expanded(child: RepaintBoundary(child: _ConnectPanel(supported: supported))),
+                const SizedBox(height: 10),
+                const ModeBar(center: true),
                 const SizedBox(height: 10),
                 location,
                 const SizedBox(height: 10),
@@ -146,6 +151,14 @@ class HomeScreen extends ConsumerWidget {
             title: s.navHome,
             subtitle: s.homeSubtitle,
             expand: true,
+            // The mode switch sits in the header here, so the connect card
+            // keeps its full height.
+            actions: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: const ModeBar(),
+              ),
+            ],
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -351,6 +364,8 @@ class _DesktopHero extends ConsumerWidget {
                         ],
                         const SizedBox(height: 28),
                         location,
+                        const SizedBox(height: 14),
+                        const ModeBar(),
                       ],
                     ),
                   ),

@@ -129,7 +129,8 @@ jobs:
         run: |
           flutter build macos --release \
             --build-name=${{ steps.ver.outputs.name }} \
-            --build-number=${{ github.run_number }}
+            --build-number=${{ github.run_number }} \
+            --dart-define=APP_BUILD=${{ github.run_number }}
 
       - name: Build macOS installer (.pkg)
         env:
@@ -303,7 +304,7 @@ jobs:
           Get-ChildItem $dir
 
       - name: Build Windows
-        run: flutter build windows --release --build-name=${{ steps.ver.outputs.name }} --build-number=${{ github.run_number }}
+        run: flutter build windows --release --build-name=${{ steps.ver.outputs.name }} --build-number=${{ github.run_number }} --dart-define=APP_BUILD=${{ github.run_number }}
 
       - name: Bundle VC++ runtime next to the exe
         shell: pwsh
@@ -382,8 +383,36 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
+      # One fixed release key from GitHub Secrets, so each APK installs over
+      # the previous one (made once with android/make-release-key.ps1).
+      # Without the secrets the build still works, signed with a throwaway
+      # debug key, and says so.
+      - name: Set up release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD are not set. The APK is signed with a throwaway debug key and will not install over earlier builds. Run android/make-release-key.ps1 once to fix this."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/noisevpn-release.jks
+          {
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "${KEY_ALIAS:-noisevpn}"
+            printf 'storeFile=noisevpn-release.jks\n'
+          } > android/key.properties
+          keytool -list -keystore android/app/noisevpn-release.jks -storepass "$KEYSTORE_PASSWORD" -alias "${KEY_ALIAS:-noisevpn}" > /dev/null \
+            || { echo "::error::The keystore or its password/alias in GitHub Secrets is wrong."; exit 1; }
+          echo "Release key ready."
+
       - name: Build Android APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-number=${{ github.run_number }} --dart-define=APP_BUILD=${{ github.run_number }}
+
+      - name: Show APK signing certificate
+        run: keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner|SHA256:" || true
 
       - name: Rename APK
         run: |

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'split_tunnel.dart';
+
 /// Configs for the fast Windows TUN engine: Xray keeps the server's own
 /// config and serves it on a private, password-protected local SOCKS port;
 /// sing-box owns the Wintun adapter, routes and DNS and sends everything to
@@ -113,6 +115,14 @@ abstract final class WindowsTunConfig {
   }
 
   /// sing-box config: Wintun TUN in, Xray's local SOCKS out.
+  ///
+  /// [splitMode] with [splitApps] picks programs by executable:
+  ///  * [SplitMode.only]: those programs use the proxy, everything else goes
+  ///    direct and resolves names with the system DNS (outside the tunnel).
+  ///    Their own lookups, and the domains of known presets, still go
+  ///    through the proxy so filtered names resolve correctly.
+  ///  * [SplitMode.bypass]: those programs go direct, everything else as
+  ///    usual.
   static String singBox({
     required int socksPort,
     required String user,
@@ -124,7 +134,13 @@ abstract final class WindowsTunConfig {
     required List<String> serverHosts,
     List<String> bypassSubnets = const [],
     String? dnsServer,
+    SplitMode splitMode = SplitMode.off,
+    List<String> splitApps = const [],
   }) {
+    final split = splitApps.isEmpty ? SplitMode.off : splitMode;
+    final only = split == SplitMode.only;
+    final appRules = [for (final a in splitApps) SplitTunnel.processRegex(a)];
+    final appDomains = only ? SplitTunnel.domainsFor(splitApps) : const <String>[];
     final config = {
       'log': {'level': 'warn', 'timestamp': true},
       'dns': {
@@ -135,8 +151,11 @@ abstract final class WindowsTunConfig {
         ],
         'rules': [
           if (serverHosts.isNotEmpty) {'domain': serverHosts, 'server': 'local'},
+          if (only) {'process_path_regex': appRules, 'server': 'remote'},
+          if (appDomains.isNotEmpty) {'domain_suffix': appDomains, 'server': 'remote'},
+          if (split == SplitMode.bypass) {'process_path_regex': appRules, 'server': 'local'},
         ],
-        'final': 'remote',
+        'final': only ? 'local' : 'remote',
         'strategy': 'prefer_ipv4',
       },
       'inbounds': [
@@ -175,8 +194,10 @@ abstract final class WindowsTunConfig {
             'outbound': 'direct',
           },
           if (bypassSubnets.isNotEmpty) {'ip_cidr': bypassSubnets, 'outbound': 'direct'},
+          if (only) {'process_path_regex': appRules, 'outbound': 'proxy'},
+          if (split == SplitMode.bypass) {'process_path_regex': appRules, 'outbound': 'direct'},
         ],
-        'final': 'proxy',
+        'final': only ? 'direct' : 'proxy',
         'auto_detect_interface': true,
         'default_domain_resolver': 'local',
       },

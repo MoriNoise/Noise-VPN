@@ -49,3 +49,6 @@ app.*.map.json
 
 # Local build config (subscription link, flags)
 env.json
+
+# FVM Version Cache
+.fvm/

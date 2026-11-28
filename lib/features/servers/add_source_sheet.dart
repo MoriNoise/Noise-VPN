@@ -10,6 +10,9 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_segmented.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/primary_button.dart';
+import '../qr/qr_scan_page.dart';
+import '../qr/qr_share_dialog.dart';
+import '../qr/qr_support.dart';
 import '../settings/settings_widgets.dart';
 import 'server_models.dart';
 import 'servers_controller.dart';
@@ -123,6 +126,17 @@ class _AddSourcePanelState extends ConsumerState<AddSourcePanel> {
   Future<void> _paste() async {
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim();
     if (text == null || text.isEmpty) return;
+    _take(text);
+  }
+
+  /// A scanned QR code is handled exactly like pasted text.
+  Future<void> _scan() async {
+    final text = (await scanQr(context))?.trim();
+    if (text == null || text.isEmpty || !mounted) return;
+    _take(text);
+  }
+
+  void _take(String text) {
     setState(() {
       _error = null;
       // A pasted http(s) link is a subscription; anything else is configs.
@@ -206,6 +220,13 @@ class _AddSourcePanelState extends ConsumerState<AddSourcePanel> {
         Row(
           children: [
             Expanded(child: Text(s.addServers, style: AppType.headline.copyWith(color: t.textPrimary, fontSize: 20))),
+            if (QrSupport.canScan)
+              TextButton.icon(
+                onPressed: _busy ? null : _scan,
+                style: TextButton.styleFrom(foregroundColor: t.accent, textStyle: AppType.label),
+                icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                label: Text(s.scanQr),
+              ),
             TextButton.icon(
               onPressed: _busy ? null : _paste,
               style: TextButton.styleFrom(foregroundColor: t.accent, textStyle: AppType.label),
@@ -350,7 +371,22 @@ class _EditSubscriptionPanelState extends ConsumerState<EditSubscriptionPanel> {
               decoration: BoxDecoration(color: t.borderStrong, borderRadius: BorderRadius.circular(999)),
             ),
           ),
-        Text(s.editSubscription, style: AppType.headline.copyWith(color: t.textPrimary, fontSize: 20)),
+        Row(
+          children: [
+            Expanded(
+              child: Text(s.editSubscription, style: AppType.headline.copyWith(color: t.textPrimary, fontSize: 20)),
+            ),
+            // Hand the subscription to another device (a phone can scan it off a PC screen).
+            TextButton.icon(
+              onPressed: _url.text.trim().isEmpty
+                  ? null
+                  : () => showQrDialog(context, title: _name.text.trim().isEmpty ? s.editSubscription : _name.text.trim(), data: _url.text),
+              style: TextButton.styleFrom(foregroundColor: t.accent, textStyle: AppType.label),
+              icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+              label: Text(s.showQr),
+            ),
+          ],
+        ),
         const SizedBox(height: 18),
         AppTextField(
           label: s.subUrl,

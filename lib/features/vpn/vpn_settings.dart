@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_vless/flutter_vless.dart';
 
 import '../../core/prefs.dart';
+import 'split_tunnel.dart';
+
+export 'split_tunnel.dart' show SplitMode;
 
 /// Which apps use the tunnel (Android, VPN mode only).
 enum PerAppMode {
@@ -58,6 +61,8 @@ class VpnSettings {
     this.quickAccessOpensApp = false,
     this.diagnostics = true,
     this.windowsStrictTun = false,
+    this.splitMode = SplitMode.off,
+    this.splitApps = const [],
   });
 
   /// Default local SOCKS port in proxy-only mode.
@@ -122,6 +127,16 @@ class VpnSettings {
   /// Windows VPN mode through flutter_vless's protected tunnel (kill switch,
   /// about 10 s to connect) instead of the fast sing-box engine.
   final bool windowsStrictTun;
+
+  /// Windows split tunnel (fast TUN engine only): which programs use the VPN.
+  final SplitMode splitMode;
+
+  /// Program names for [splitMode], in the order they were added.
+  final List<String> splitApps;
+
+  /// The split tunnel that really applies: nothing listed means everything
+  /// goes through the VPN.
+  SplitMode get effectiveSplitMode => splitApps.isEmpty ? SplitMode.off : splitMode;
 
   /// RFC 1918, link-local and carrier-grade NAT ranges.
   static const lanSubnets = [
@@ -215,6 +230,8 @@ class VpnSettings {
     bool? quickAccessOpensApp,
     bool? diagnostics,
     bool? windowsStrictTun,
+    SplitMode? splitMode,
+    List<String>? splitApps,
   }) {
     return VpnSettings(
       proxyOnly: proxyOnly ?? this.proxyOnly,
@@ -239,6 +256,8 @@ class VpnSettings {
       quickAccessOpensApp: quickAccessOpensApp ?? this.quickAccessOpensApp,
       diagnostics: diagnostics ?? this.diagnostics,
       windowsStrictTun: windowsStrictTun ?? this.windowsStrictTun,
+      splitMode: splitMode ?? this.splitMode,
+      splitApps: splitApps ?? this.splitApps,
     );
   }
 
@@ -265,6 +284,8 @@ class VpnSettings {
         'quickAccessOpensApp': quickAccessOpensApp,
         'diagnostics': diagnostics,
         'windowsStrictTun': windowsStrictTun,
+        'splitMode': splitMode.name,
+        'splitApps': splitApps,
       };
 
   static T _enum<T extends Enum>(List<T> values, Object? name, T fallback) =>
@@ -300,6 +321,11 @@ class VpnSettings {
       quickAccessOpensApp: j['quickAccessOpensApp'] == true,
       diagnostics: j['diagnostics'] != false,
       windowsStrictTun: j['windowsStrictTun'] == true,
+      splitMode: _enum(SplitMode.values, j['splitMode'], SplitMode.off),
+      splitApps: [
+        for (final a in (j['splitApps'] as List? ?? const []))
+          if (a is String && a.trim().isNotEmpty) a,
+      ],
     );
   }
 }
@@ -329,6 +355,27 @@ class VpnSettingsController extends Notifier<VpnSettings> {
       if (!apps.remove(package)) apps.add(package);
       return s.copyWith(selectedApps: apps);
     });
+  }
+
+  /// Adds programs to the split tunnel list (case-insensitive duplicates skipped).
+  void addSplitApps(Iterable<String> entries) {
+    update((s) {
+      final apps = [...s.splitApps];
+      for (final raw in entries) {
+        final e = SplitTunnel.normalize(raw);
+        if (e != null && !apps.any((a) => SplitTunnel.same(a, e))) apps.add(e);
+      }
+      return s.copyWith(splitApps: apps);
+    });
+  }
+
+  void removeSplitApps(Iterable<String> entries) {
+    update((s) => s.copyWith(
+          splitApps: [
+            for (final a in s.splitApps)
+              if (!entries.any((e) => SplitTunnel.same(a, e))) a,
+          ],
+        ));
   }
 }
 

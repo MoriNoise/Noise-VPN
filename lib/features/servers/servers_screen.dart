@@ -9,6 +9,7 @@ import '../../core/theme/app_type.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/page_frame.dart';
 import '../shell/shell_tab.dart';
+import '../qr/qr_share_dialog.dart';
 import '../vpn/vpn_controller.dart';
 import 'add_source_sheet.dart';
 import 'countries.dart';
@@ -65,6 +66,8 @@ class ServersScreen extends ConsumerWidget {
     final servers = data.servers;
     final pinging = pings.values.any((p) => p.testing);
     final canPing = ref.watch(canPingProvider);
+    final collapsed = ref.watch(collapsedSourcesProvider);
+    final openServers = expandedServers(data, collapsed);
     final controller = ref.read(serversControllerProvider.notifier);
     final ping = ref.read(pingControllerProvider.notifier);
 
@@ -94,13 +97,19 @@ class ServersScreen extends ConsumerWidget {
 
       for (final source in data.sources) {
         final name = source.isLocal ? s.localConfigs : source.name;
+        final isCollapsed = collapsed.contains(source.id);
         sections.add(_SourceHeader(
           source: source,
           name: name,
+          collapsed: isCollapsed,
+          onToggle: () => ref.read(collapsedSourcesProvider.notifier).toggle(source.id),
+          pinging: source.servers.any((x) => pings[x.id]?.testing ?? false),
+          onPing: canPing && source.servers.isNotEmpty ? () => ping.testAll(source.servers) : null,
           onRefresh: source.isLocal ? null : () => controller.refreshOne(source.id),
           onEdit: source.isLocal ? null : () => showEditSubscriptionSheet(context, source),
           onRemove: () => _confirmRemove(context, ref, source, name),
         ));
+        if (isCollapsed) continue;
         // Every config is its own row, in subscription order.
         sections.add(_ServerGrid(
           children: [
@@ -115,6 +124,7 @@ class ServersScreen extends ConsumerWidget {
                 onTap: () => _select(context, ref, SelectionController.keyFor(server)),
                 onRemove: source.isLocal ? () => controller.removeLocalServer(server) : null,
                 removeLabel: s.removeConfig,
+                onShowQr: () => showQrDialog(context, title: serverTitle(s, server), data: server.shareLink),
               ),
           ],
         ));
@@ -131,7 +141,8 @@ class ServersScreen extends ConsumerWidget {
           icon: Icons.speed_rounded,
           label: s.testPing,
           busy: pinging,
-          onPressed: servers.isEmpty || !canPing ? null : () => ping.testAll(servers),
+          // Only the groups that are open; folded ones keep their results.
+          onPressed: openServers.isEmpty || !canPing ? null : () => ping.testAll(openServers),
         ),
         HeaderAction(
           icon: Icons.refresh_rounded,
@@ -197,6 +208,10 @@ class _SourceHeader extends StatelessWidget {
   const _SourceHeader({
     required this.source,
     required this.name,
+    required this.collapsed,
+    required this.onToggle,
+    required this.pinging,
+    required this.onPing,
     required this.onRefresh,
     required this.onEdit,
     required this.onRemove,
@@ -204,6 +219,14 @@ class _SourceHeader extends StatelessWidget {
 
   final SourceData source;
   final String name;
+  final bool collapsed;
+  final VoidCallback onToggle;
+
+  /// Any of this group's servers is waiting for a ping result.
+  final bool pinging;
+
+  /// Pings just this group's servers.
+  final VoidCallback? onPing;
   final VoidCallback? onRefresh;
   final VoidCallback? onEdit;
   final VoidCallback onRemove;
@@ -234,25 +257,63 @@ class _SourceHeader extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 16, 0, 6),
+      padding: const EdgeInsets.fromLTRB(0, 12, 0, 6),
       child: Row(
         children: [
-          Icon(source.isLocal ? Icons.description_outlined : Icons.link_rounded, size: 16, color: t.accent),
-          const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppType.label.copyWith(color: t.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w700),
+            child: Tooltip(
+              message: collapsed ? s.expand : s.collapse,
+              waitDuration: const Duration(milliseconds: 600),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: onToggle,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  child: Row(
+                    children: [
+                      AnimatedRotation(
+                        turns: collapsed ? -0.25 : 0,
+                        duration: const Duration(milliseconds: 180),
+                        child: Icon(Icons.expand_more_rounded, size: 20, color: t.textMuted),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(source.isLocal ? Icons.description_outlined : Icons.link_rounded, size: 16, color: t.accent),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppType.label
+                                  .copyWith(color: t.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w700),
+                            ),
+                            Text(detail, style: AppType.caption.copyWith(color: detailColor, fontSize: 10.5)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Text(detail, style: AppType.caption.copyWith(color: detailColor, fontSize: 10.5)),
-              ],
+              ),
             ),
           ),
+          pinging
+              ? Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: t.accent),
+                  ),
+                )
+              : IconButton(
+                  tooltip: s.pingGroup,
+                  onPressed: onPing,
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(Icons.speed_rounded, size: 18, color: onPing == null ? t.textFaint : t.accent),
+                ),
           if (onRefresh != null)
             source.refreshing
                 ? Padding(
@@ -299,6 +360,7 @@ class _LocationTile extends StatelessWidget {
     this.onRemove,
     this.removeLabel,
     this.onPing,
+    this.onShowQr,
   });
 
   final String? code;
@@ -315,6 +377,9 @@ class _LocationTile extends StatelessWidget {
 
   /// Pings just this server.
   final VoidCallback? onPing;
+
+  /// Long press or right click: the config as a QR code.
+  final VoidCallback? onShowQr;
 
   @override
   Widget build(BuildContext context) {
@@ -333,6 +398,8 @@ class _LocationTile extends StatelessWidget {
           child: InkWell(
             borderRadius: radius,
             onTap: onTap,
+            onLongPress: onShowQr,
+            onSecondaryTap: onShowQr,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Row(

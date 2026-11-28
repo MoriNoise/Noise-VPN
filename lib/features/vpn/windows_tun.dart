@@ -1,3 +1,4 @@
+import 'split_tunnel.dart';
 import 'vpn_backend.dart';
 import 'windows_tun_stub.dart' if (dart.library.io) 'windows_tun_io.dart' as impl;
 
@@ -17,6 +18,8 @@ abstract interface class WindowsTunEngine {
     required String config,
     required List<String> bypassSubnets,
     String? dnsServer,
+    SplitMode splitMode = SplitMode.off,
+    List<String> splitApps = const [],
   });
 
   Future<void> stop();

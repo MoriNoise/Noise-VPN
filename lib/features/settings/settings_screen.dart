@@ -18,9 +18,12 @@ import '../vpn/engine_info.dart';
 import '../vpn/vpn_backend.dart';
 import '../vpn/vpn_controller.dart';
 import '../vpn/vpn_settings.dart';
+import '../update/update_controller.dart';
+import '../update/update_widgets.dart';
 import 'advanced_tab.dart';
 import 'app_picker_page.dart';
 import 'settings_widgets.dart';
+import 'split_tunnel_sheet.dart';
 
 enum _Tab { appearance, connection, advanced, general }
 
@@ -137,6 +140,7 @@ class _ConnectionTab extends ConsumerWidget {
           ],
           right: [
             if (_android) const _PerAppCard(),
+            if (_windows) const _SplitTunnelCard(),
             const _RoutingCard(),
           ],
         ),
@@ -337,6 +341,54 @@ class _PerAppCard extends ConsumerWidget {
   }
 }
 
+/// Windows: which programs use the VPN (fast sing-box engine).
+class _SplitTunnelCard extends ConsumerWidget {
+  const _SplitTunnelCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = S.of(context);
+    final t = context.tokens;
+    final settings = ref.watch(vpnSettingsProvider);
+    final mode = settings.effectiveSplitMode;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CardHeader(icon: Icons.sports_esports_outlined, title: s.splitTunnel, subtitle: s.splitTunnelHint),
+          const SizedBox(height: 16),
+          if (settings.proxyOnly)
+            NoticeBanner(message: s.splitProxyNote, icon: Icons.info_outline_rounded, color: t.info)
+          else ...[
+            if (settings.windowsStrictTun && mode != SplitMode.off) ...[
+              NoticeBanner(message: s.splitNeedsFast, icon: Icons.info_outline_rounded, color: t.warning),
+              const SizedBox(height: 12),
+            ],
+            Text(
+              s.splitSummary(
+                switch (mode) {
+                  SplitMode.off => SplitSummary.off,
+                  SplitMode.only => SplitSummary.only,
+                  SplitMode.bypass => SplitSummary.bypass,
+                },
+                settings.splitApps.length,
+              ),
+              style: AppType.label.copyWith(color: t.textPrimary, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            SettingsButton(
+              icon: Icons.tune_rounded,
+              label: s.splitTunnel,
+              onPressed: () => showSplitTunnelSheet(context),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _NetworkCard extends ConsumerWidget {
   const _NetworkCard();
 
@@ -525,9 +577,12 @@ class _GeneralTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SettingsColumns(
-      left: [_LanguageCard()],
-      right: [_AboutCard()],
+    return SettingsColumns(
+      left: [
+        const _LanguageCard(),
+        if (UpdateController.supported) const UpdateCard(),
+      ],
+      right: const [_AboutCard()],
     );
   }
 }
@@ -595,7 +650,7 @@ class _AboutCard extends ConsumerWidget {
         children: [
           CardHeader(icon: Icons.info_outline_rounded, title: s.about, subtitle: AppInfo.name),
           const SizedBox(height: 8),
-          row(s.version('').trim(), AppInfo.version),
+          row(s.version('').trim(), s.n(AppInfo.displayVersion)),
           row(s.engine, 'flutter_vless 1.1.7'),
           if (core != null) row(s.xrayCore, core),
         ],

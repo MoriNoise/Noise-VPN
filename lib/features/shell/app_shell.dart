@@ -12,6 +12,8 @@ import '../home/home_screen.dart';
 import '../servers/countries.dart';
 import '../servers/servers_screen.dart';
 import '../settings/settings_screen.dart';
+import '../update/update_controller.dart';
+import '../update/update_widgets.dart';
 import '../vpn/vpn_backend.dart';
 import '../vpn/vpn_controller.dart';
 import 'shell_tab.dart';
@@ -40,6 +42,16 @@ class AppShell extends ConsumerWidget {
       _NavItem(Icons.settings_outlined, Icons.settings_rounded, s.navSettings),
     ];
     void select(int i) => ref.read(shellTabProvider.notifier).go(i);
+
+    // A newer build: the sidebar shows a badge; phones get the dialog once
+    // per build, since they have no sidebar.
+    ref.listen<int?>(
+      updateControllerProvider.select((u) => u.shouldOffer ? u.release!.build : null),
+      (_, build) {
+        if (build == null || sidebar || !context.mounted) return;
+        if (ref.read(updateControllerProvider.notifier).takeNotification()) showUpdateDialog(context);
+      },
+    );
 
     final body = IndexedStack(
       index: index,
@@ -121,6 +133,7 @@ class _Sidebar extends StatelessWidget {
                 const SizedBox(height: 4),
               ],
               const Spacer(),
+              const UpdatePill(),
               const _StatusCard(),
             ],
           ),
@@ -150,7 +163,7 @@ class _StatusCard extends ConsumerWidget {
       VpnPhase.disconnected => (s.statusDisconnected, t.textFaint),
     };
     final detail = vpn.phase == VpnPhase.disconnected || vpn.server == null
-        ? s.version(AppInfo.version)
+        ? s.version(AppInfo.displayVersion)
         : serverTitle(s, vpn.server!);
 
     return Container(

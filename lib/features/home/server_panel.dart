@@ -10,6 +10,7 @@ import '../servers/countries.dart';
 import '../servers/server_models.dart';
 import '../servers/server_widgets.dart';
 import '../servers/servers_controller.dart';
+import '../qr/qr_share_dialog.dart';
 import '../shell/shell_tab.dart';
 import '../vpn/vpn_controller.dart';
 
@@ -59,6 +60,9 @@ class _ServerPanelState extends ConsumerState<ServerPanel> {
     final canPing = ref.watch(canPingProvider);
     final pinging = pings.values.any((p) => p.testing);
     final servers = data.servers;
+    final collapsed = ref.watch(collapsedSourcesProvider);
+    final openServers = expandedServers(data, collapsed);
+    final searching = _query.trim().isNotEmpty;
     final ping = ref.read(pingControllerProvider.notifier);
 
     final rows = <Widget>[];
@@ -75,11 +79,18 @@ class _ServerPanelState extends ConsumerState<ServerPanel> {
     for (final source in data.sources) {
       final visible = [for (final x in source.servers) if (_matches(s, x)) x];
       if (visible.isEmpty) continue;
+      // A search shows matches from folded groups too.
+      final isCollapsed = collapsed.contains(source.id) && !searching;
       rows.add(_GroupHeader(
         name: source.isLocal ? s.localConfigs : source.name,
         count: s.serversCount(visible.length),
         refreshing: source.refreshing,
+        collapsed: isCollapsed,
+        onToggle: searching ? null : () => ref.read(collapsedSourcesProvider.notifier).toggle(source.id),
+        pinging: source.servers.any((x) => pings[x.id]?.testing ?? false),
+        onPing: canPing && source.servers.isNotEmpty ? () => ping.testAll(source.servers) : null,
       ));
+      if (isCollapsed) continue;
       for (final server in visible) {
         rows.add(_Row(
           flag: FlagTile(code: server.countryCode, size: 32),
@@ -89,6 +100,7 @@ class _ServerPanelState extends ConsumerState<ServerPanel> {
           onPing: canPing ? () => ping.testOne(server) : null,
           selected: selection == SelectionController.keyFor(server),
           onTap: () => _select(SelectionController.keyFor(server)),
+          onShowQr: () => showQrDialog(context, title: serverTitle(s, server), data: server.shareLink),
         ));
       }
     }
@@ -158,7 +170,8 @@ class _ServerPanelState extends ConsumerState<ServerPanel> {
               SizedBox(
                 height: 40,
                 child: OutlinedButton.icon(
-                  onPressed: servers.isEmpty || !canPing || pinging ? null : () => ping.testAll(servers),
+                  // Only the groups that are open; folded ones keep their results.
+                  onPressed: openServers.isEmpty || !canPing || pinging ? null : () => ping.testAll(openServers),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: t.textPrimary,
                     side: BorderSide(color: t.border),
@@ -193,32 +206,83 @@ class _ServerPanelState extends ConsumerState<ServerPanel> {
 }
 
 class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({required this.name, required this.count, required this.refreshing});
+  const _GroupHeader({
+    required this.name,
+    required this.count,
+    required this.refreshing,
+    required this.collapsed,
+    required this.onToggle,
+    required this.pinging,
+    required this.onPing,
+  });
 
   final String name;
   final String count;
   final bool refreshing;
+  final bool collapsed;
+
+  /// Null while searching: matches are always shown then.
+  final VoidCallback? onToggle;
+  final bool pinging;
+  final VoidCallback? onPing;
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     final t = context.tokens;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 12, 6, 4),
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 2),
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppType.caption.copyWith(color: t.textMuted, fontWeight: FontWeight.w700),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: onToggle,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                child: Row(
+                  children: [
+                    if (onToggle != null) ...[
+                      AnimatedRotation(
+                        turns: collapsed ? -0.25 : 0,
+                        duration: const Duration(milliseconds: 180),
+                        child: Icon(Icons.expand_more_rounded, size: 17, color: t.textMuted),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Expanded(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppType.caption.copyWith(color: t.textMuted, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    if (refreshing) ...[
+                      SizedBox.square(dimension: 11, child: CircularProgressIndicator(strokeWidth: 1.6, color: t.textMuted)),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(count, style: AppType.caption.copyWith(color: t.textFaint)),
+                  ],
+                ),
+              ),
             ),
           ),
-          if (refreshing) ...[
-            SizedBox.square(dimension: 11, child: CircularProgressIndicator(strokeWidth: 1.6, color: t.textMuted)),
-            const SizedBox(width: 6),
-          ],
-          Text(count, style: AppType.caption.copyWith(color: t.textFaint)),
+          SizedBox.square(
+            dimension: 30,
+            child: pinging
+                ? Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: CircularProgressIndicator(strokeWidth: 1.8, color: t.accent),
+                  )
+                : IconButton(
+                    tooltip: s.pingGroup,
+                    onPressed: onPing,
+                    padding: EdgeInsets.zero,
+                    iconSize: 16,
+                    icon: Icon(Icons.speed_rounded, color: onPing == null ? t.textFaint : t.accent),
+                  ),
+          ),
         ],
       ),
     );
@@ -234,6 +298,7 @@ class _Row extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.onPing,
+    this.onShowQr,
   });
 
   final Widget flag;
@@ -243,6 +308,9 @@ class _Row extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final VoidCallback? onPing;
+
+  /// Long press or right click: the config as a QR code.
+  final VoidCallback? onShowQr;
 
   @override
   Widget build(BuildContext context) {
@@ -258,6 +326,8 @@ class _Row extends StatelessWidget {
           child: InkWell(
             borderRadius: radius,
             onTap: onTap,
+            onLongPress: onShowQr,
+            onSecondaryTap: onShowQr,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),

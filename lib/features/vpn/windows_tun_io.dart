@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'split_tunnel.dart';
 import 'vpn_backend.dart';
 import 'windows_tun.dart';
 import 'windows_tun_config.dart';
@@ -108,7 +109,13 @@ class _SingBoxTun implements WindowsTunEngine {
   }
 
   @override
-  Future<void> start({required String config, required List<String> bypassSubnets, String? dnsServer}) async {
+  Future<void> start({
+    required String config,
+    required List<String> bypassSubnets,
+    String? dnsServer,
+    SplitMode splitMode = SplitMode.off,
+    List<String> splitApps = const [],
+  }) async {
     await stop();
     _stopping = false;
     final work = Directory(_work);
@@ -135,6 +142,8 @@ class _SingBoxTun implements WindowsTunEngine {
       serverHosts: WindowsTunConfig.serverHosts(config),
       bypassSubnets: bypassSubnets,
       dnsServer: dnsServer,
+      splitMode: splitMode,
+      splitApps: splitApps,
     );
     final xrayFile = File('${work.path}\\xray-${_secret(6)}.json');
     final boxFile = File('${work.path}\\box-${_secret(6)}.json');
@@ -190,7 +199,10 @@ class _SingBoxTun implements WindowsTunEngine {
     _listenTraffic(apiPort, apiSecret);
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _emit(VpnPhase.connected));
     _emit(VpnPhase.connected);
-    _log('Fast TUN connected (sing-box + Xray)');
+    final split = splitApps.isEmpty ? SplitMode.off : splitMode;
+    _log(split == SplitMode.off
+        ? 'Fast TUN connected (sing-box + Xray)'
+        : 'Fast TUN connected (sing-box + Xray), split tunnel: ${split.name} ${splitApps.join(', ')}');
   }
 
   void _watch(Process p, String name, List<String> tail) {

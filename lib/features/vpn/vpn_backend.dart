@@ -6,6 +6,7 @@ import '../../core/config/app_config.dart';
 import '../servers/server_models.dart';
 import 'config_tweaks.dart';
 import 'flutter_vless_backend.dart';
+import 'split_tunnel.dart';
 import 'unsupported_vpn_backend.dart';
 
 enum VpnPhase { disconnected, connecting, connected, disconnecting }
@@ -40,6 +41,8 @@ class VpnStartOptions {
     this.dnsThroughTunnel = true,
     this.tweaks = const ConfigTweaks(),
     this.windowsFastTun = true,
+    this.splitMode = SplitMode.off,
+    this.splitApps = const [],
   });
 
   final bool proxyOnly;
@@ -59,6 +62,10 @@ class VpnStartOptions {
   /// Windows VPN mode: sing-box + Xray (fast) instead of flutter_vless's
   /// protected tunnel (kill switch, about 10 s to connect).
   final bool windowsFastTun;
+
+  /// Windows fast TUN only: which programs use the VPN.
+  final SplitMode splitMode;
+  final List<String> splitApps;
 }
 
 /// What the loaded native engine supports, from flutter_vless's

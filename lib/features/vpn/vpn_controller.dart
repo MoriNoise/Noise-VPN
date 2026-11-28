@@ -460,6 +460,9 @@ class VpnController extends Notifier<VpnState> {
       bypassSubnets: settings.bypassLan ? VpnSettings.lanSubnets : const [],
       dnsThroughTunnel: settings.dnsThroughTunnel,
       windowsFastTun: !settings.windowsStrictTun,
+      // Only the fast sing-box engine can pick traffic by program.
+      splitMode: windows && !settings.proxyOnly ? settings.effectiveSplitMode : SplitMode.off,
+      splitApps: windows && !settings.proxyOnly ? settings.splitApps : const [],
       tweaks: ConfigTweaks(
         dnsServer: settings.dnsServer,
         // iOS rejects system bypass subnets, and flutter_vless 1.1.7 on

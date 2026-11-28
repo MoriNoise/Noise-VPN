@@ -180,6 +180,8 @@ class FlutterVlessBackend implements VpnBackend {
           config: options.tweaks.apply(config),
           bypassSubnets: options.bypassSubnets,
           dnsServer: options.tweaks.dnsServer,
+          splitMode: options.splitMode,
+          splitApps: options.splitApps,
         );
       } on VpnEngineException {
         _fastActive = false;

@@ -28,5 +28,9 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Noise VPN uses the camera to scan QR codes of configs and subscriptions.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Noise VPN reads a picture you choose to find a config or subscription QR code in it.</string>
 </dict>
 </plist>
