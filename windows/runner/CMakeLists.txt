@@ -13,7 +13,9 @@ add_executable(${BINARY_NAME} WIN32
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
   "Runner.rc"
-  "runner.exe.manifest"
+  # Debug runs without elevation so `flutter run` starts from a normal
+  # terminal; Profile and Release ask for administrator (VPN mode needs it).
+  "$<IF:$<CONFIG:Debug>,${CMAKE_CURRENT_SOURCE_DIR}/runner.debug.exe.manifest,${CMAKE_CURRENT_SOURCE_DIR}/runner.exe.manifest>"
 )
 
 # Apply the standard set of build settings. This can be removed for applications
@@ -36,9 +38,9 @@ target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
-# runner.exe.manifest already asks for administrator (VPN mode needs it).
-# Without this, the linker adds its own UAC entry (level='asInvoker'), and
-# mt.exe fails to merge the two different levels: LNK1327.
+# The manifests above set the UAC level themselves. Without this, the linker
+# adds its own entry (level='asInvoker'), and mt.exe fails to merge two
+# different levels: LNK1327.
 target_link_options(${BINARY_NAME} PRIVATE "/MANIFESTUAC:NO")
 
 # Run the Flutter tool portions of the build. This must not be removed.

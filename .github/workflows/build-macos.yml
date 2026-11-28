@@ -11,7 +11,8 @@ permissions:
   contents: write
 
 env:
-  FLUTTER_VERSION: 3.35.7
+  # Must match the Flutter you build with locally (pubspec.lock is made with it).
+  FLUTTER_VERSION: 3.44.5
   MACOS_DEPLOYMENT_TARGET: "13.0"
 
 jobs:
