@@ -20,21 +20,8 @@ env:
   MACOS_DEPLOYMENT_TARGET: "13.0"
 
 jobs:
-  create_release:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }}
-          name: "Noise VPN Release Build ${{ github.run_number }}"
-          body: "Build in progress…"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
   build_macos:
     runs-on: macos-15
-    needs: create_release
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -206,18 +193,18 @@ jobs:
           pkgutil --check-signature "$GITHUB_WORKSPACE/$OUT" || true
           ls -lh "$GITHUB_WORKSPACE/$OUT"
 
-      - name: Upload to Release
-        uses: softprops/action-gh-release@v2
+      # The release is published once, with every file, by the publish job
+      # (releases are immutable: nothing can be added after publishing).
+      - name: Keep the macos build for the release
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: build-${{ github.run_number }}
-          files: noise_vpn_mac_installer_${{ github.run_number }}.pkg
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: macos
+          path: noise_vpn_mac_installer_${{ github.run_number }}.pkg
+          if-no-files-found: error
+          retention-days: 3
 
   build_windows:
     runs-on: windows-2022
-    needs: create_release
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -342,18 +329,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-Item "${{ github.workspace }}\noise_vpn_windows_setup_${{ github.run_number }}.exe"
 
-      - name: Upload to Release
-        uses: softprops/action-gh-release@v2
+      # The release is published once, with every file, by the publish job
+      # (releases are immutable: nothing can be added after publishing).
+      - name: Keep the windows build for the release
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: build-${{ github.run_number }}
-          files: noise_vpn_windows_setup_${{ github.run_number }}.exe
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: windows
+          path: noise_vpn_windows_setup_${{ github.run_number }}.exe
+          if-no-files-found: error
+          retention-days: 3
 
   build_android:
     runs-on: ubuntu-latest
-    needs: create_release
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -424,41 +411,52 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk \
             "$GITHUB_WORKSPACE/noise_vpn_android_build_${{ github.run_number }}.apk"
 
-      - name: Upload to Release
-        uses: softprops/action-gh-release@v2
+      # The release is published once, with every file, by the publish job
+      # (releases are immutable: nothing can be added after publishing).
+      - name: Keep the android build for the release
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: build-${{ github.run_number }}
-          files: noise_vpn_android_build_${{ github.run_number }}.apk
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: android
+          path: noise_vpn_android_build_${{ github.run_number }}.apk
+          if-no-files-found: error
+          retention-days: 3
 
-  finalize:
+  publish:
     runs-on: ubuntu-latest
-    needs: [create_release, build_macos, build_windows, build_android]
+    needs: [build_macos, build_windows, build_android]
+    # Publish whatever was built, even if one platform failed.
     if: always()
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: build-${{ github.run_number }}
       REPO: ${{ github.repository }}
     steps:
-      - name: Drop release if nothing was built
-        id: assets
+      - name: Collect the builds
+        uses: actions/download-artifact@v4
+        # A failed platform has no artifact; publish the others.
+        continue-on-error: true
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
         run: |
-          COUNT=$(gh release view "$TAG" -R "$REPO" --json assets -q '.assets | length')
-          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
-          if [ "$COUNT" -eq 0 ]; then
-            echo "No artifacts attached — removing release and tag."
-            gh release delete "$TAG" -R "$REPO" --yes --cleanup-tag
+          shopt -s nullglob
+          FILES=(dist/*)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "::error::No platform built successfully; nothing to release."
+            exit 1
           fi
+          if gh release view "$TAG" -R "$REPO" > /dev/null 2>&1; then
+            # A re-run after the release went out: immutable, so leave it.
+            echo "::warning::$TAG is already published; it can't be changed."
+            exit 0
+          fi
+          ls -lh dist
 
-      - name: Write release notes
-        if: steps.assets.outputs.count != '0'
-        run: |
-          NAMES=$(gh release view "$TAG" -R "$REPO" --json assets -q '.assets[].name')
-
+          has() { [ -f "dist/$1" ]; }
           row() {
-            if echo "$NAMES" | grep -qx "$1"; then
+            if has "$1"; then
               echo "| $2 | \`$1\` | ✅ |"
             else
               echo "| $2 | — | ❌ failed |"
@@ -483,4 +481,10 @@ jobs:
             echo "**macOS:** open the \`.pkg\`. If macOS blocks it, go to **System Settings → Privacy & Security** and click **Open Anyway** (on macOS 13–14 you can also right-click the file → **Open**)."
           } > notes.md
 
-          gh release edit "$TAG" -R "$REPO" --notes-file notes.md
+          # With files, gh creates a draft, uploads them, then publishes:
+          # the way immutable releases require.
+          gh release create "$TAG" "${FILES[@]}" \
+            -R "$REPO" \
+            --target "$GITHUB_SHA" \
+            --title "Noise VPN Release Build ${{ github.run_number }}" \
+            --notes-file notes.md
