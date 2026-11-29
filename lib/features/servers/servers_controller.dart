@@ -32,6 +32,16 @@ enum AddSubscriptionResult { added, invalidUrl, duplicate }
 
 enum EditSubscriptionResult { saved, invalidUrl, duplicate, notFound }
 
+/// What [ServersController.importText] did with a piece of text.
+enum ImportOutcome { subscriptionAdded, configsAdded, duplicateSubscription, nothingAdded }
+
+/// Pasted or scanned text: a single http(s) link is a subscription,
+/// anything else is read as configs.
+bool isSubscriptionLink(String text) {
+  final t = text.trim();
+  return !t.contains('\n') && RegExp(r'^https?://', caseSensitive: false).hasMatch(t);
+}
+
 /// Every server the app knows: subscriptions the user added (each with a
 /// saved copy so the list shows instantly and survives a failed refresh)
 /// and configs pasted by hand.
@@ -335,6 +345,23 @@ class ServersController extends Notifier<ServersData> {
       _localSource(links),
     ]);
     return added;
+  }
+
+  /// Adds whatever [text] holds, the way the Add sheet would: a subscription
+  /// for a lone http(s) link, otherwise every config found in it.
+  /// [configs] is how many configs were added.
+  Future<({ImportOutcome outcome, int configs})> importText(String text) async {
+    if (isSubscriptionLink(text)) {
+      final result = await addSubscription(text);
+      final outcome = switch (result) {
+        AddSubscriptionResult.added => ImportOutcome.subscriptionAdded,
+        AddSubscriptionResult.duplicate => ImportOutcome.duplicateSubscription,
+        AddSubscriptionResult.invalidUrl => ImportOutcome.nothingAdded,
+      };
+      return (outcome: outcome, configs: 0);
+    }
+    final added = await addLocal(text);
+    return (outcome: added > 0 ? ImportOutcome.configsAdded : ImportOutcome.nothingAdded, configs: added);
   }
 
   /// Removes a subscription, or all local configs for [localSourceId].

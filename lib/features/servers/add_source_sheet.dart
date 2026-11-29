@@ -10,6 +10,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_segmented.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/paste_shortcut.dart';
 import '../../core/widgets/primary_button.dart';
 import '../qr/qr_scan_page.dart';
 import '../qr/qr_share_dialog.dart';
@@ -141,8 +142,7 @@ class _AddSourcePanelState extends ConsumerState<AddSourcePanel> {
     setState(() {
       _error = null;
       // A pasted http(s) link is a subscription; anything else is configs.
-      final looksLikeUrl = !text.contains('\n') && RegExp(r'^https?://', caseSensitive: false).hasMatch(text);
-      if (looksLikeUrl) {
+      if (isSubscriptionLink(text)) {
         _mode = _Mode.subscription;
         _url.text = text;
       } else {
@@ -203,87 +203,98 @@ class _AddSourcePanelState extends ConsumerState<AddSourcePanel> {
     final t = context.tokens;
     final sheet = context.formFactor == FormFactor.phone;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (sheet)
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 14),
-              decoration: BoxDecoration(color: t.borderStrong, borderRadius: BorderRadius.circular(999)),
-            ),
-          ),
-        Row(
-          children: [
-            Expanded(child: Text(s.addServers, style: AppType.headline.copyWith(color: t.textPrimary, fontSize: 20))),
-            if (QrSupport.canScan)
-              TextButton.icon(
-                onPressed: _busy ? null : _scan,
-                style: TextButton.styleFrom(foregroundColor: t.accent, textStyle: AppType.label),
-                icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-                label: Text(s.scanQr),
+    final pasteButton = TextButton.icon(
+      onPressed: _busy ? null : _paste,
+      style: TextButton.styleFrom(foregroundColor: t.accent, textStyle: AppType.label),
+      icon: const Icon(Icons.content_paste_rounded, size: 18),
+      label: Text(s.paste),
+    );
+
+    // With the dialog open, Ctrl+V outside a field fills the dialog, the same
+    // as the Paste button (inside a field it pastes into that field).
+    return PasteShortcut(
+      enabled: !_busy,
+      onPaste: (text) async => _take(text),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (sheet)
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(color: t.borderStrong, borderRadius: BorderRadius.circular(999)),
               ),
-            TextButton.icon(
-              onPressed: _busy ? null : _paste,
-              style: TextButton.styleFrom(foregroundColor: t.accent, textStyle: AppType.label),
-              icon: const Icon(Icons.content_paste_rounded, size: 18),
-              label: Text(s.paste),
             ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        AppSegmented<_Mode>(
-          selected: _mode,
-          onChanged: (mode, _) => setState(() {
-            _mode = mode;
-            _error = null;
-          }),
-          options: [
-            SegmentOption(value: _Mode.subscription, label: s.tabSubscription, icon: Icons.link_rounded),
-            SegmentOption(value: _Mode.config, label: s.tabConfig, icon: Icons.description_outlined),
-          ],
-        ),
-        const SizedBox(height: 18),
-        if (_mode == _Mode.subscription) ...[
-          AppTextField(
-            label: s.subUrl,
-            hint: 'https://',
-            controller: _url,
-            icon: Icons.link_rounded,
-            keyboardType: TextInputType.url,
-            enabled: !_busy,
-            textInputAction: TextInputAction.next,
+          Row(
+            children: [
+              Expanded(child: Text(s.addServers, style: AppType.headline.copyWith(color: t.textPrimary, fontSize: 20))),
+              if (QrSupport.canScan)
+                TextButton.icon(
+                  onPressed: _busy ? null : _scan,
+                  style: TextButton.styleFrom(foregroundColor: t.accent, textStyle: AppType.label),
+                  icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                  label: Text(s.scanQr),
+                ),
+              if (PasteShortcut.supported)
+                Tooltip(message: PasteShortcut.keysLabel, child: pasteButton)
+              else
+                pasteButton,
+            ],
           ),
-          const SizedBox(height: 14),
-          AppTextField(
-            label: s.subName,
-            controller: _name,
-            icon: Icons.label_outline_rounded,
-            enabled: !_busy,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
+          const SizedBox(height: 16),
+          AppSegmented<_Mode>(
+            selected: _mode,
+            onChanged: (mode, _) => setState(() {
+              _mode = mode;
+              _error = null;
+            }),
+            options: [
+              SegmentOption(value: _Mode.subscription, label: s.tabSubscription, icon: Icons.link_rounded),
+              SegmentOption(value: _Mode.config, label: s.tabConfig, icon: Icons.description_outlined),
+            ],
           ),
           const SizedBox(height: 18),
-          _ScheduleEditor(schedule: _schedule, enabled: !_busy, onChanged: () => setState(() => _error = null)),
-        ] else
-          AppTextField(
-            label: s.configText,
-            hint: s.configHint,
-            controller: _configs,
-            enabled: !_busy,
-            minLines: 5,
-            maxLines: 10,
-          ),
-        if (_error != null) ...[
-          const SizedBox(height: 14),
-          NoticeBanner(message: _error!, icon: Icons.error_outline_rounded, color: t.danger),
+          if (_mode == _Mode.subscription) ...[
+            AppTextField(
+              label: s.subUrl,
+              hint: 'https://',
+              controller: _url,
+              icon: Icons.link_rounded,
+              keyboardType: TextInputType.url,
+              enabled: !_busy,
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 14),
+            AppTextField(
+              label: s.subName,
+              controller: _name,
+              icon: Icons.label_outline_rounded,
+              enabled: !_busy,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: 18),
+            _ScheduleEditor(schedule: _schedule, enabled: !_busy, onChanged: () => setState(() => _error = null)),
+          ] else
+            AppTextField(
+              label: s.configText,
+              hint: s.configHint,
+              controller: _configs,
+              enabled: !_busy,
+              minLines: 5,
+              maxLines: 10,
+            ),
+          if (_error != null) ...[
+            const SizedBox(height: 14),
+            NoticeBanner(message: _error!, icon: Icons.error_outline_rounded, color: t.danger),
+          ],
+          const SizedBox(height: 20),
+          PrimaryButton(label: s.add, icon: Icons.add_rounded, loading: _busy, onPressed: _submit),
         ],
-        const SizedBox(height: 20),
-        PrimaryButton(label: s.add, icon: Icons.add_rounded, loading: _busy, onPressed: _submit),
-      ],
+      ),
     );
   }
 }

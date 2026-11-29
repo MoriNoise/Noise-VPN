@@ -101,6 +101,9 @@ abstract class S {
   String get errDuplicateSub;
   String get errNoConfigs;
   String configsAdded(int count);
+  String get subAdded;
+  String get errNothingToPaste;
+  String pasteAnywhereHint(String keys);
   String get localConfigs;
   String get noServersTitle;
   String get noServersBody;
@@ -423,6 +426,9 @@ class _En extends S {
   @override String get errDuplicateSub => 'This subscription is already added.';
   @override String get errNoConfigs => 'No new supported configs found in that text.';
   @override String configsAdded(int count) => count == 1 ? '1 config added' : '$count configs added';
+  @override String get subAdded => 'Subscription added';
+  @override String get errNothingToPaste => 'No new config or subscription link in the clipboard.';
+  @override String pasteAnywhereHint(String keys) => 'Tip: copy a config or subscription link and press $keys anywhere in the app.';
   @override String get localConfigs => 'Local configs';
   @override String get noServersTitle => 'No servers yet';
   @override String get noServersBody => 'Add a subscription link or paste configs to get started.';
@@ -745,6 +751,9 @@ class _Fa extends S {
   @override String get errDuplicateSub => rtl('این اشتراک قبلاً اضافه شده.');
   @override String get errNoConfigs => rtl('توی این متن کانفیگ جدید قابل‌استفاده‌ای پیدا نشد.');
   @override String configsAdded(int count) => rtl('${n('$count')} کانفیگ اضافه شد');
+  @override String get subAdded => rtl('اشتراک اضافه شد');
+  @override String get errNothingToPaste => rtl('توی کلیپ‌بورد کانفیگ جدید یا لینک اشتراکی نبود.');
+  @override String pasteAnywhereHint(String keys) => rtl('نکته: یه کانفیگ یا لینک اشتراک رو کپی کن و هرجای برنامه \u202A$keys\u202C رو بزن.');
   @override String get localConfigs => rtl('کانفیگ‌های دستی');
   @override String get noServersTitle => rtl('هنوز سروری نداری');
   @override String get noServersBody => rtl('یه لینک اشتراک اضافه کن یا کانفیگ‌هات رو بچسبون.');

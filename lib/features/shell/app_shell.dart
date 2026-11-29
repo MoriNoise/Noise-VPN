@@ -8,8 +8,10 @@ import '../../core/theme/app_tokens.dart';
 import '../../core/theme/app_type.dart';
 import '../../core/widgets/ambient_background.dart';
 import '../../core/widgets/brand_mark.dart';
+import '../../core/widgets/paste_shortcut.dart';
 import '../home/home_screen.dart';
 import '../servers/countries.dart';
+import '../servers/paste_import.dart';
 import '../servers/servers_screen.dart';
 import '../settings/settings_screen.dart';
 import '../update/update_controller.dart';
@@ -62,8 +64,15 @@ class AppShell extends ConsumerWidget {
       ],
     );
 
+    // Desktop: Ctrl+V outside a text field adds the copied config or
+    // subscription link without opening the Add sheet.
+    Widget withPaste(Widget child) => PasteShortcut(
+          onPaste: (text) => importPastedText(context, ref, text),
+          child: child,
+        );
+
     if (sidebar) {
-      return Scaffold(
+      return withPaste(Scaffold(
         backgroundColor: Colors.transparent,
         body: AmbientBackground(
           child: Row(
@@ -73,16 +82,16 @@ class AppShell extends ConsumerWidget {
             ],
           ),
         ),
-      );
+      ));
     }
 
-    return AmbientBackground(
+    return withPaste(AmbientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(bottom: false, child: body),
         bottomNavigationBar: _BottomBar(items: items, index: index, onSelect: select),
       ),
-    );
+    ));
   }
 }
 

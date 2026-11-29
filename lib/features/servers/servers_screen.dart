@@ -8,6 +8,7 @@ import '../../core/theme/app_tokens.dart';
 import '../../core/theme/app_type.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/page_frame.dart';
+import '../../core/widgets/paste_shortcut.dart';
 import '../shell/shell_tab.dart';
 import '../qr/qr_share_dialog.dart';
 import '../vpn/vpn_controller.dart';
@@ -77,7 +78,9 @@ class ServersScreen extends ConsumerWidget {
         child: EmptyState(
           icon: Icons.add_link_rounded,
           title: s.noServersTitle,
-          body: s.noServersBody,
+          body: PasteShortcut.supported
+              ? '${s.noServersBody}\n${s.pasteAnywhereHint(PasteShortcut.keysLabel)}'
+              : s.noServersBody,
           actionLabel: s.addServers,
           actionIcon: Icons.add_rounded,
           onAction: () => showAddSourceSheet(context),
