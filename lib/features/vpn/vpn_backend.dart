@@ -148,6 +148,10 @@ abstract interface class VpnBackend {
   /// defaults instead.
   String? get optionsError;
 
+  /// Whether the engine of the current (or last) session reconnects by
+  /// itself. False for the Windows sing-box engine: the app restarts it.
+  bool get ownsReconnect;
+
   Future<void> ensureInitialized();
 
   Future<bool> requestPermission();

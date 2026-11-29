@@ -21,6 +21,9 @@ class UnsupportedVpnBackend implements VpnBackend {
   String? get optionsError => null;
 
   @override
+  bool get ownsReconnect => true;
+
+  @override
   Future<void> ensureInitialized() async {}
 
   @override

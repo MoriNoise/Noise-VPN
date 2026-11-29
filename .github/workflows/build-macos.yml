@@ -6,6 +6,10 @@ on:
     branches:
       - main
       - master
+    # Docs, README and the website don't change the app: no new release.
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
 
 permissions:
   contents: write

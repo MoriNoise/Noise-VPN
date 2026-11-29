@@ -19,6 +19,7 @@ import '../shell/shell_tab.dart';
 import '../vpn/vpn_backend.dart';
 import '../vpn/vpn_controller.dart';
 import 'connect_button.dart';
+import 'failure_note.dart';
 import 'mode_bar.dart';
 import 'server_panel.dart';
 
@@ -215,9 +216,10 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-(String, Color, String) _statusOf(S s, AppTokens t, VpnPhase phase, bool supported) => switch (phase) {
+(String, Color, String) _statusOf(S s, AppTokens t, VpnPhase phase, bool supported, {bool reconnecting = false}) =>
+    switch (phase) {
       VpnPhase.connected => (s.statusConnected, t.success, s.hintTapDisconnect),
-      VpnPhase.connecting => (s.statusConnecting, t.accent, s.hintTapCancel),
+      VpnPhase.connecting => (reconnecting ? s.reconnecting : s.statusConnecting, t.accent, s.hintTapCancel),
       VpnPhase.disconnecting => (s.statusDisconnecting, t.textMuted, ''),
       VpnPhase.disconnected => (
           s.statusDisconnected,
@@ -257,7 +259,7 @@ class _DesktopHero extends ConsumerWidget {
     final s = S.of(context);
     final t = context.tokens;
     final vpn = ref.watch(vpnControllerProvider);
-    final (title, color, hint) = _statusOf(s, t, vpn.phase, supported);
+    final (title, color, hint) = _statusOf(s, t, vpn.phase, supported, reconnecting: vpn.reconnecting);
     final failure = _failureOf(s, vpn.failure);
     final hairline = t.glassEnabled ? t.borderSoft : t.border;
 
@@ -267,49 +269,73 @@ class _DesktopHero extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, c) {
           if (vertical) {
-            final ring = math.min(c.maxHeight - 130, c.maxWidth * 0.62).clamp(130.0, 280.0).toDouble();
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: c.maxHeight),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ConnectButton(
-                      phase: vpn.phase,
-                      enabled: supported,
-                      size: ring,
-                      semanticLabel: vpn.isActive ? s.disconnect : s.connect,
-                      onPressed: () => ref.read(vpnControllerProvider.notifier).toggle(disconnectLabel: s.disconnect),
-                    ),
-                    const SizedBox(height: 14),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      child: Text(
-                        title,
-                        key: ValueKey(vpn.phase),
-                        textAlign: TextAlign.center,
-                        style: AppType.display.copyWith(color: color, fontSize: 30),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    SizedBox(
-                      height: 24,
-                      child: vpn.phase == VpnPhase.connected
-                          ? Text(
-                              s.n(Fmt.clock(vpn.duration)),
-                              style: AppType.metric.copyWith(color: t.textSecondary, fontSize: 17),
-                            )
-                          : Text(hint, textAlign: TextAlign.center, style: AppType.body.copyWith(color: t.textMuted)),
-                    ),
-                    const SizedBox(height: 10),
-                    location,
-                    if (failure != null) ...[
-                      const SizedBox(height: 14),
-                      NoticeBanner(message: failure, icon: Icons.error_outline_rounded, color: t.danger),
-                    ],
-                  ],
+            // Never scrolls: the text block takes the height it needs and
+            // the button gets the rest, scaling down on short windows.
+            final tight = c.maxHeight < (vpn.failure != null ? 380 : 300);
+            return Column(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, rc) {
+                      final ring = math.max(0.0, math.min(math.min(rc.maxHeight, rc.maxWidth * 0.62), 280.0));
+                      return Center(
+                        child: SizedBox.square(
+                          dimension: ring,
+                          child: FittedBox(
+                            child: ConnectButton(
+                              phase: vpn.phase,
+                              enabled: supported,
+                              size: math.max(ring, 140.0),
+                              semanticLabel: vpn.isActive ? s.disconnect : s.connect,
+                              onPressed: () =>
+                                  ref.read(vpnControllerProvider.notifier).toggle(disconnectLabel: s.disconnect),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
+                const SizedBox(height: 12),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Text(
+                    title,
+                    key: ValueKey(vpn.phase),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.display.copyWith(color: color, fontSize: tight ? 26 : 30),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (vpn.phase == VpnPhase.connected)
+                  SizedBox(
+                    height: 24,
+                    child: Text(
+                      s.n(Fmt.clock(vpn.duration)),
+                      style: AppType.metric.copyWith(color: t.textSecondary, fontSize: 17),
+                    ),
+                  )
+                // The error says more than "tap to connect" does.
+                else if (failure == null)
+                  SizedBox(
+                    height: 24,
+                    child: Text(hint, textAlign: TextAlign.center, style: AppType.body.copyWith(color: t.textMuted)),
+                  ),
+                if (failure != null) ...[
+                  const SizedBox(height: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: FailureNote(message: failure, failure: vpn.failure!),
+                  ),
+                ],
+                // The server panel beside it shows the location anyway.
+                if (!tight || failure == null) ...[
+                  const SizedBox(height: 10),
+                  location,
+                ],
+              ],
             );
           }
           final ring = math.min(c.maxHeight, c.maxWidth * 0.4).clamp(150.0, 280.0).toDouble();
@@ -332,41 +358,44 @@ class _DesktopHero extends ConsumerWidget {
               Container(width: 1, margin: const EdgeInsets.symmetric(vertical: 8), color: hairline),
               const SizedBox(width: 32),
               Expanded(
-                child: SingleChildScrollView(
-                  // Only ever scrolls when an error banner meets a short window.
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: c.maxHeight),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          child: Text(
-                            title,
-                            key: ValueKey(vpn.phase),
-                            style: AppType.display.copyWith(color: color),
+                child: ScrollConfiguration(
+                  // Only ever scrolls on a very short window; no scrollbar for that.
+                  behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+                  child: SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: c.maxHeight),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            child: Text(
+                              title,
+                              key: ValueKey(vpn.phase),
+                              style: AppType.display.copyWith(color: color),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        SizedBox(
-                          height: 26,
-                          child: vpn.phase == VpnPhase.connected
-                              ? Text(
-                                  s.n(Fmt.clock(vpn.duration)),
-                                  style: AppType.metric.copyWith(color: t.textSecondary, fontSize: 18),
-                                )
-                              : Text(hint, style: AppType.body.copyWith(color: t.textMuted)),
-                        ),
-                        if (failure != null) ...[
-                          const SizedBox(height: 16),
-                          NoticeBanner(message: failure, icon: Icons.error_outline_rounded, color: t.danger),
+                          const SizedBox(height: 6),
+                          SizedBox(
+                            height: 26,
+                            child: vpn.phase == VpnPhase.connected
+                                ? Text(
+                                    s.n(Fmt.clock(vpn.duration)),
+                                    style: AppType.metric.copyWith(color: t.textSecondary, fontSize: 18),
+                                  )
+                                : Text(hint, style: AppType.body.copyWith(color: t.textMuted)),
+                          ),
+                          if (failure != null) ...[
+                            const SizedBox(height: 14),
+                            FailureNote(message: failure, failure: vpn.failure!),
+                          ],
+                          const SizedBox(height: 28),
+                          location,
+                          const SizedBox(height: 14),
+                          const ModeBar(),
                         ],
-                        const SizedBox(height: 28),
-                        location,
-                        const SizedBox(height: 14),
-                        const ModeBar(),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -392,7 +421,7 @@ class _ConnectPanel extends ConsumerWidget {
     final t = context.tokens;
     final vpn = ref.watch(vpnControllerProvider);
 
-    final (title, color, hint) = _statusOf(s, t, vpn.phase, supported);
+    final (title, color, hint) = _statusOf(s, t, vpn.phase, supported, reconnecting: vpn.reconnecting);
     final failure = _failureOf(s, vpn.failure);
     final action = vpn.isActive ? s.disconnect : s.connect;
 
@@ -401,15 +430,15 @@ class _ConnectPanel extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, c) {
           // Room for status, hint and (when shown) the error banner.
-          final reserved = 78.0 + (failure != null ? 64 : 0);
-          final size = (c.maxHeight - reserved).clamp(120.0, 236.0).toDouble();
+          final reserved = 78.0 + (failure != null ? 104 : 0);
+          final size = (c.maxHeight - reserved).clamp(96.0, 236.0).toDouble();
           final finalSize = size > c.maxWidth * 0.8 ? c.maxWidth * 0.8 : size;
 
           return Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (failure != null) ...[
-                NoticeBanner(message: failure, icon: Icons.error_outline_rounded, color: t.danger),
+                FailureNote(message: failure, failure: vpn.failure!),
                 const SizedBox(height: 12),
               ],
               ConnectButton(

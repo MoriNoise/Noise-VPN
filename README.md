@@ -1,50 +1,136 @@
-# Noise VPN
+<p align="center">
+  <img src="docs/social-preview.png" alt="Noise VPN — free V2Ray / Xray VPN client for Windows, Android and macOS" width="100%">
+</p>
 
-A free VPN client for Android, iOS, macOS and Windows, built with Flutter on
-[flutter_vless](https://pub.dev/packages/flutter_vless) 1.1.7 (Xray core 26.10.31).
+<h1 align="center">Noise VPN</h1>
 
-Supports VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 and
-WireGuard. Import share links, subscriptions, WireGuard `.conf` files, raw Xray
-JSON, sing-box JSON and Clash YAML.
+<p align="center">
+  <b>Free and open-source VPN client for Windows, Android, macOS and iOS.</b><br>
+  V2Ray / Xray core · VLESS (Reality, XHTTP) · VMess · Trojan · Shadowsocks · Hysteria2 · WireGuard<br>
+  <b>نویز وی‌پی‌ان</b> — فیلترشکن رایگان و متن‌باز برای ویندوز، اندروید و مک
+</p>
 
-## Run
+<p align="center">
+  <a href="https://github.com/MoriNoise/Noise-VPN/releases/latest"><img src="https://img.shields.io/github/v/release/MoriNoise/Noise-VPN?label=download&color=3b82f6" alt="Latest release"></a>
+  <a href="https://github.com/MoriNoise/Noise-VPN/releases"><img src="https://img.shields.io/github/downloads/MoriNoise/Noise-VPN/total?color=22c55e" alt="Downloads"></a>
+  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20Android%20%7C%20macOS%20%7C%20iOS-64748b" alt="Platforms">
+  <a href="https://github.com/MoriNoise/Noise-VPN/stargazers"><img src="https://img.shields.io/github/stars/MoriNoise/Noise-VPN?style=flat&color=f59e0b" alt="Stars"></a>
+</p>
+
+<p align="center">
+  <a href="#download">Download</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#فارسی">فارسی</a> ·
+  <a href="#build-from-source">Build from source</a>
+</p>
+
+---
+
+## Download
+
+Get the newest build from **[Releases → Latest](https://github.com/MoriNoise/Noise-VPN/releases/latest)**.
+
+| Platform | File | Notes |
+| --- | --- | --- |
+| 🪟 **Windows 10 / 11** (x64) | `noise_vpn_windows_setup_<build>.exe` | One installer for install and update. VPN (TUN) mode needs administrator rights; the app asks for them. |
+| 🤖 **Android 6.0+** | `noise_vpn_android_build_<build>.apk` | Allow "install unknown apps" for your browser or file manager. |
+| 🍎 **macOS 13+** (Apple Silicon & Intel) | `noise_vpn_mac_installer_<build>.pkg` | If macOS blocks it: System Settings → Privacy & Security → **Open Anyway**. |
+| 📱 **iOS 15+** | — | Build from source with Xcode (see below). |
+
+The app checks GitHub for new builds by itself. On Windows it downloads, verifies and installs the update in one click, then opens again; your settings and servers are kept.
+
+## Features
+
+**Protocols and imports**
+- VLESS (Reality, XHTTP, TCP, WS, gRPC), VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 and WireGuard, on the Xray core.
+- Import share links, subscription URLs, WireGuard `.conf`, raw Xray JSON, sing-box JSON and Clash YAML — paste them, or **scan a QR code** (camera or a picture) on Android, iOS and macOS.
+- Show any config or subscription as a QR code to move it to your phone.
+
+**Connecting**
+- **VPN (TUN)** for every app, or **Proxy only** (local SOCKS5 `127.0.0.1:8142`), switched right on the home screen.
+- Windows: fast **sing-box** TUN engine (connects in seconds, restarts itself if it stops) or flutter_vless with a **kill switch**.
+- **Gaming mode / split tunnel (Windows):** send only Discord or chosen games through the VPN and keep the rest of Windows direct — or the other way round. Pick the `.exe` from a file dialog or from the running programs. Presets for Discord, Telegram, Valorant/Riot, Steam and Spotify.
+- **Per-app proxy (Android):** all apps, only selected apps, or all except selected.
+- **Fastest location** picks the server with the lowest real ping.
+
+**Subscriptions and ping**
+- Subscriptions with data usage and expiry, auto-update on the panel's schedule or your own.
+- Real ping through each server's own config (not a TCP ping), all servers at once like v2rayNG and Happ.
+- Test ping per subscription; fold subscriptions you don't use.
+
+**Routing and privacy**
+- Bypass Iranian sites, block ads, bypass LAN, TLS fragment against SNI filtering.
+- DNS: Cloudflare, Google, Quad9, AdGuard or your own (TCP, DoH, …).
+- Auto-reconnect with attempts and longest pause, Android Always-on, Apple On Demand.
+- Diagnostics log that never contains configs or passwords.
+
+**App**
+- English and Persian (فارسی), light and dark themes, accent colours and a glass look.
+- Built for desktop and phone layouts.
+
+## Screenshots
+
+| Home | Proxy mode |
+| --- | --- |
+| ![Noise VPN home screen on Windows](docs/screenshots/home-en.png) | ![Noise VPN proxy only mode with the local SOCKS5 address](docs/screenshots/proxy-mode.png) |
+| **خانه (فارسی)** | **سرورها** |
+| ![نویز وی‌پی‌ان - صفحه اصلی](docs/screenshots/home-fa.png) | ![نویز وی‌پی‌ان - لیست سرورها و تست پینگ](docs/screenshots/servers-fa.png) |
+
+## فارسی
+
+**نویز وی‌پی‌ان (Noise VPN)** یه فیلترشکن رایگان و متن‌بازه برای ویندوز، اندروید، مک و iOS که با هسته‌ی Xray کار می‌کنه و کانفیگ‌های V2Ray رو پشتیبانی می‌کنه: VLESS و Reality، VMess، Trojan، Shadowsocks، Hysteria2 و WireGuard.
+
+- **دانلود:** آخرین نسخه رو از [صفحه‌ی Releases](https://github.com/MoriNoise/Noise-VPN/releases/latest) بگیر. ویندوز فایل `setup.exe`، اندروید فایل `apk` و مک فایل `pkg`.
+- **اشتراک (ساب) و کانفیگ:** لینک ساب یا کانفیگ رو بچسبون یا QR رو اسکن کن. حجم و تاریخ انقضای اشتراک نشون داده می‌شه و خودکار به‌روز می‌شه.
+- **پینگ واقعی:** پینگ هر سرور با یه درخواست واقعی از داخل همون کانفیگ گرفته می‌شه، همه‌ی سرورها با هم. «سریع‌ترین لوکیشن» خودش کم‌پینگ‌ترین رو انتخاب می‌کنه.
+- **حالت VPN یا فقط پروکسی:** از همون صفحه‌ی اصلی عوض می‌شه.
+- **حالت گیمینگ (ویندوز):** فقط دیسکورد یا بازی‌هایی که خودت انتخاب می‌کنی از VPN رد بشن و بقیه‌ی ویندوز مستقیم باشه.
+- **عبور سایت‌های ایرانی، مسدود کردن تبلیغات، Fragment** برای دور زدن فیلتر SNI.
+- **آپدیت خودکار:** روی ویندوز با یه کلیک دانلود و نصب می‌شه و تنظیمات سر جاش می‌مونه.
+
+## FAQ
+
+**Windows says "Windows protected your PC".** The installer isn't code-signed yet. Click **More info → Run anyway**.
+
+**VPN (TUN) mode says it needs administrator rights.** Press **Restart as administrator** in the app, or use **Proxy only**, which doesn't need it.
+
+**Android won't install the update over the old version.** Builds before the fixed release key were signed with a random key. Uninstall once and install the new APK; updates install over it from then on.
+
+**Is it free?** Yes. Noise VPN is a client: bring your own server or subscription.
+
+## Build from source
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-Preview the phone layout on desktop: add `--dart-define=FORM_FACTOR=phone`.
-
-## Platform setup
-
-### Android
-
-Ready. `minSdk` 23, `useLegacyPackaging`, INTERNET and the launcher-app query
-are set. Release build:
-
-```bash
-flutter build apk --release --split-per-abi
-```
-
-Before publishing on Google Play, create a release signing key and fill in the
-VPN declaration form in Play Console (needed for apps that use `VpnService`).
+Use the Flutter version in `.fvmrc` / the CI workflow (3.44.5). Preview the phone layout on desktop with `--dart-define=FORM_FACTOR=phone`.
 
 ### Windows
 
-Ready. The Xray runtime is already in `windows/xray/` and CMake copies it next
-to the exe:
+The VPN runtime lives in `windows/xray/` and CMake copies it next to the exe:
 
 | File | Source |
 | --- | --- |
 | `xray.exe`, `geoip.dat`, `geosite.dat` | flutter_vless release `xray-windows-v26.10.31-r2` (SHA-256 checked) |
 | `tun2socks.exe`, `wintun.dll` | flutter_vless example app |
+| `sing-box.exe` | sing-box 1.14.4 official release (fast TUN engine) |
 
-VPN (TUN) mode needs the app to run as administrator. Proxy-only mode doesn't.
+Debug builds run without elevation (proxy mode works; start your IDE as administrator to test TUN). Release builds ask for administrator. The installer is built with Inno Setup from `windows/installer/noisevpn.iss`.
+
+### Android
+
+`minSdk` 23. Release signing uses one fixed key from GitHub Secrets; create it once with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File android\make-release-key.ps1
+```
+
+Without the key, release builds are signed with the debug key.
 
 ### macOS (needs a Mac with Xcode)
-
-Run once from the project root, with your Apple Team ID:
 
 ```bash
 flutter pub get
@@ -55,74 +141,28 @@ dart run flutter_vless:setup_macos_vpn \
 open macos/Runner.xcworkspace
 ```
 
-In Xcode, select your Team on both `Runner` and `XrayTunnel`, then
-`flutter run -d macos`. The command is safe to run again after upgrades.
+In Xcode, select your Team on both `Runner` and `XrayTunnel`, then `flutter run -d macos`.
 
 ### iOS (needs a Mac with Xcode and a real iPhone)
 
-`Runner` already has its entitlements (`ios/Runner/Runner.entitlements`) and the
-Keychain group in `Info.plist`. The Packet Tunnel target has to be added in Xcode:
+`Runner` already has its entitlements and the Keychain group. Add the Packet Tunnel target in Xcode:
 
-1. `flutter pub get`, then `flutter build ios --config-only`, then open
-   `ios/Runner.xcworkspace`.
-2. **File → New → Target… → Network Extension**. Name it `XrayTunnel`,
-   language Swift, Provider Type **Packet Tunnel**. When Xcode asks to activate
-   the scheme, choose **Activate**.
-3. Replace the three files Xcode created in `ios/XrayTunnel/` with the ones in
-   `ios/XrayTunnel_template/` (`PacketTunnelProvider.swift`, `Info.plist`,
-   `XrayTunnel.entitlements`). Then delete the `XrayTunnel_template` folder.
-4. Select the `XrayTunnel` target:
-   - **General**: Minimum Deployments iOS **15.0**. Bundle Identifier
-     `com.noise.vpn.noisevpn.XrayTunnel`.
-   - **Build Settings**: Code Signing Entitlements =
-     `XrayTunnel/XrayTunnel.entitlements`.
-   - **General → Frameworks and Libraries → + → Add Other… → Add Package
-     Dependency… → Add Local…** and pick the folder Flutter generated at
-     `ios/Flutter/ephemeral/Packages/.packages/flutter_vless-1.1.7` (the one that
-     contains `Package.swift`). Add the product **flutter-vless-tunnel-support**
-     to `XrayTunnel` only, not to `Runner`.
-5. **Signing & Capabilities**: select your Team on both `Runner` and
-   `XrayTunnel`. Both must show **App Groups** (`group.com.noise.vpn.noisevpn`)
-   and **Network Extensions** (Packet Tunnel). Register the App Group in your
-   Apple Developer account if Xcode asks.
-6. Run on a real iPhone (the simulator can't run VPN tunnels).
+1. `flutter pub get`, `flutter build ios --config-only`, open `ios/Runner.xcworkspace`.
+2. **File → New → Target… → Network Extension**, name `XrayTunnel`, Swift, Provider Type **Packet Tunnel**.
+3. Replace the files Xcode created in `ios/XrayTunnel/` with those in `ios/XrayTunnel_template/`, then delete the template folder.
+4. `XrayTunnel` target: iOS **15.0**, Bundle ID `com.noise.vpn.noisevpn.XrayTunnel`, Code Signing Entitlements `XrayTunnel/XrayTunnel.entitlements`, and add the local package `ios/Flutter/ephemeral/Packages/.packages/flutter_vless-1.1.7` (product **flutter-vless-tunnel-support**, to `XrayTunnel` only).
+5. Select your Team on both targets; both need **App Groups** (`group.com.noise.vpn.noisevpn`) and **Network Extensions** (Packet Tunnel).
+6. Run on a real iPhone.
 
-The example project in the flutter_vless repository (`example/ios`) has a
-working `XrayTunnel` target to compare against.
+### Releases
 
-### Linux and web
+Every push to `main` builds Windows (`setup.exe`), Android (`.apk`) and macOS (`.pkg`) in GitHub Actions and publishes them as release `build-<number>`. The app uses that number to find updates.
 
-flutter_vless has no engine there. The server list works; Connect is disabled
-with a notice. Ping works on Linux when an `xray` binary is next to the app, in
-`xray/`, or on PATH.
+## Credits
 
-## Settings
+- [flutter_vless](https://pub.dev/packages/flutter_vless) (MIT) — the VPN engine bridge.
+- [Xray-core](https://github.com/XTLS/Xray-core) (MPL-2.0) — the proxy core.
+- [sing-box](https://github.com/SagerNet/sing-box) (GPL-3.0) — the fast Windows TUN engine, shipped unmodified with its license.
+- [mobile_scanner](https://pub.dev/packages/mobile_scanner), [qr_flutter](https://pub.dev/packages/qr_flutter) — QR codes.
 
-- **Connection**: VPN or proxy-only (with SOCKS port), per-app proxy (Android),
-  bypass LAN, DNS through the tunnel (Android), DNS server (Auto, Cloudflare,
-  Google, Quad9, AdGuard, custom), bypass Iranian sites, block ads (Android and
-  Windows), TLS fragment.
-- **Advanced**: auto-reconnect (attempts, longest pause), On Demand (Apple),
-  kill switch info, Android Always-on status and requirement, notification
-  button (Android), quick toggle (Android tile, macOS menu bar, Windows tray),
-  diagnostics log and a live connection test.
-
-Settings that change the engine apply right away when disconnected, and on the
-next connect otherwise.
-
-## Ping
-
-Ping is a real request through each server's own config, 5 s timeout each. All
-servers are tested at once through one Xray process (an inbound per server), the
-way v2rayNG and Happ do it. The Xray binary is the one flutter_vless ships:
-`libxray.so` on Android, `xray/xray.exe` on Windows. If that engine can't
-start, the app falls back to flutter_vless's own probe, one server at a time.
-
-## Publishing for free
-
-- **Google Play**: VPN apps must fill in the VPN declaration and have a privacy
-  policy URL.
-- **App Store**: Apple only accepts VPN apps from developer accounts enrolled as
-  an **organization**, not as an individual. A privacy policy is required.
-- Keep the flutter_vless MIT license notice (see its `NOTICE`) and Xray's
-  license (`windows/xray/LICENSE.xray-core`) with your releases.
+If Noise VPN helps you, a ⭐ on GitHub helps other people find it.

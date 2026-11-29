@@ -332,6 +332,21 @@ abstract class S {
   String get qrShareHint;
   String get qrTooLong;
   String get copyLink;
+  // Split tunnel: picking programs
+  String get splitChooseProgram;
+  String get splitRunningShort;
+  String get splitTypeName;
+  String get splitProgramsFilter;
+  String get splitPickExe;
+  String splitAdded(String name);
+  // Reconnect (Windows fast engine)
+  String get autoReconnectHintFast;
+  String get reconnecting;
+  // Failure note
+  String get restartAsAdmin;
+  String get useProxyOnly;
+  String get dismiss;
+  String get adminDeclined;
 }
 
 class _En extends S {
@@ -378,7 +393,7 @@ class _En extends S {
   @override String get errPermission => 'VPN permission was not granted. Allow it to connect.';
   @override String get errConnect => "Couldn't start the connection. Try another location.";
   @override String get errTimeout => "The server didn't answer in time. Try another location or check your internet.";
-  @override String get errNeedsAdmin => 'VPN mode on Windows needs administrator rights. Reopen the app with "Run as administrator", or turn on Proxy only in Settings.';
+  @override String get errNeedsAdmin => 'VPN (TUN) mode on Windows needs administrator rights.';
   @override String get errNoServers => 'No servers yet. Add a subscription or configs in Servers.';
 
   @override String get refresh => 'Refresh';
@@ -642,6 +657,18 @@ class _En extends S {
   @override String get qrShareHint => 'Scan it with Noise VPN on another device.';
   @override String get qrTooLong => 'Too long for a QR code. Copy the link instead.';
   @override String get copyLink => 'Copy link';
+  @override String get splitChooseProgram => 'Choose program';
+  @override String get splitRunningShort => 'Running now';
+  @override String get splitTypeName => 'Or type its name';
+  @override String get splitProgramsFilter => 'Programs';
+  @override String get splitPickExe => "That isn't a program (.exe). Pick the game or app itself.";
+  @override String splitAdded(String name) => 'Added $name';
+  @override String get autoReconnectHintFast => 'If the VPN engine stops, it starts again with growing pauses. Traffic is not blocked meanwhile.';
+  @override String get reconnecting => 'Reconnecting…';
+  @override String get restartAsAdmin => 'Restart as administrator';
+  @override String get useProxyOnly => 'Use Proxy only';
+  @override String get dismiss => 'Dismiss';
+  @override String get adminDeclined => "Windows didn't give administrator rights.";
 }
 
 class _Fa extends S {
@@ -688,7 +715,7 @@ class _Fa extends S {
   @override String get errPermission => rtl('اجازه‌ی VPN داده نشد. برای اتصال اجازه بده.');
   @override String get errConnect => rtl('اتصال برقرار نشد. یه لوکیشن دیگه رو امتحان کن.');
   @override String get errTimeout => rtl('سرور به‌موقع جواب نداد. یه لوکیشن دیگه رو امتحان کن یا اینترنتت رو چک کن.');
-  @override String get errNeedsAdmin => rtl('حالت VPN روی ویندوز دسترسی ادمین می‌خواد. اپ رو با Run as administrator باز کن، یا توی تنظیمات «فقط پروکسی» رو روشن کن.');
+  @override String get errNeedsAdmin => rtl('حالت VPN (TUN) روی ویندوز دسترسی ادمین می‌خواد.');
   @override String get errNoServers => rtl('هنوز سروری نیست. توی سرورها اشتراک یا کانفیگ اضافه کن.');
 
   @override String get refresh => rtl('به‌روزرسانی');
@@ -951,4 +978,16 @@ class _Fa extends S {
   @override String get qrShareHint => rtl('با Noise VPN روی یه دستگاه دیگه اسکنش کن.');
   @override String get qrTooLong => rtl('برای QR خیلی طولانیه. به‌جاش لینک رو کپی کن.');
   @override String get copyLink => rtl('کپی لینک');
+  @override String get splitChooseProgram => rtl('انتخاب برنامه');
+  @override String get splitRunningShort => rtl('در حال اجرا');
+  @override String get splitTypeName => rtl('یا اسمش رو بنویس');
+  @override String get splitProgramsFilter => rtl('برنامه‌ها');
+  @override String get splitPickExe => rtl('این برنامه (.exe) نیست. خود بازی یا برنامه رو انتخاب کن.');
+  @override String splitAdded(String name) => rtl('$name اضافه شد');
+  @override String get autoReconnectHintFast => rtl('اگه موتور VPN بسته بشه، با فاصله‌های بیشتر و بیشتر دوباره روشنش می‌کنه. تا اون موقع ترافیک بسته نمی‌شه.');
+  @override String get reconnecting => rtl('در حال اتصال دوباره…');
+  @override String get restartAsAdmin => rtl('اجرای دوباره به‌عنوان ادمین');
+  @override String get useProxyOnly => rtl('استفاده از فقط پروکسی');
+  @override String get dismiss => rtl('بستن');
+  @override String get adminDeclined => rtl('ویندوز دسترسی ادمین نداد.');
 }

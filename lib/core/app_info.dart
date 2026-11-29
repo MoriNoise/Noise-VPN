@@ -11,7 +11,7 @@ abstract final class AppInfo {
   static String get displayVersion => build > 0 ? '$version ($build)' : version;
 
   /// Where releases are published.
-  static const githubRepo = 'MoriNoise/noisevpn';
+  static const githubRepo = 'MoriNoise/Noise-VPN';
   static const githubUrl = 'https://github.com/$githubRepo';
   static const releasesUrl = '$githubUrl/releases';
 }

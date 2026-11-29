@@ -158,7 +158,7 @@ class _StatusCard extends ConsumerWidget {
 
     final (label, color) = switch (vpn.phase) {
       VpnPhase.connected => (s.statusConnected, t.success),
-      VpnPhase.connecting => (s.statusConnecting, t.accent),
+      VpnPhase.connecting => (vpn.reconnecting ? s.reconnecting : s.statusConnecting, t.accent),
       VpnPhase.disconnecting => (s.statusDisconnecting, t.warning),
       VpnPhase.disconnected => (s.statusDisconnected, t.textFaint),
     };

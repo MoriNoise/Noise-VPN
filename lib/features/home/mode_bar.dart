@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/theme/app_type.dart';
+import '../../core/widgets/app_toast.dart';
 import '../settings/split_tunnel_sheet.dart';
 import '../vpn/vpn_backend.dart';
 import '../vpn/vpn_controller.dart';
@@ -19,8 +20,15 @@ bool get _windows => !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 class ModeBar extends ConsumerWidget {
   const ModeBar({super.key, this.center = false});
 
-  /// Centred (vertical hero) instead of start-aligned.
+  /// Centred (phones) instead of start-aligned.
   final bool center;
+
+  /// The switch and the info chip have fixed sizes, so switching mode only
+  /// changes what is inside them: nothing moves.
+  static const _pillWidth = 116.0;
+  static const _switchWidth = _pillWidth * 2 + 8; // + padding and border
+  static const _chipWidth = _switchWidth;
+  static const _gap = 8.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,15 +52,13 @@ class ModeBar extends ConsumerWidget {
     if (settings.proxyOnly) {
       info = _Chip(
         icon: Icons.lan_outlined,
-        label: '${s.proxyAddress}  SOCKS5 $address',
+        label: 'SOCKS5  $address',
         trailing: Icons.copy_rounded,
         tooltip: s.copy,
         onTap: () async {
           await Clipboard.setData(ClipboardData(text: address));
           if (!context.mounted) return;
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text('${s.copied}: $address')));
+          AppToast.show(context, '${s.copied}: $address', icon: Icons.copy_rounded);
         },
       );
     } else if (_windows) {
@@ -79,25 +85,39 @@ class ModeBar extends ConsumerWidget {
       info = null;
     }
 
-    return Wrap(
-      alignment: center ? WrapAlignment.center : WrapAlignment.start,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        Tooltip(
-          message: s.modeSwitchHint,
-          waitDuration: const Duration(milliseconds: 900),
-          child: _ModeSwitch(
-            proxy: settings.proxyOnly,
-            enabled: supported && !busy,
-            tunLabel: s.modeTun,
-            proxyLabel: s.modeProxy,
-            onChanged: setMode,
-          ),
-        ),
-        if (info != null) info,
-      ],
+    final switcher = Tooltip(
+      message: s.modeSwitchHint,
+      waitDuration: const Duration(milliseconds: 900),
+      child: _ModeSwitch(
+        proxy: settings.proxyOnly,
+        enabled: supported && !busy,
+        tunLabel: s.modeTun,
+        proxyLabel: s.modeProxy,
+        pillWidth: _pillWidth,
+        onChanged: setMode,
+      ),
+    );
+    final chip = info == null ? null : SizedBox(width: _chipWidth, child: info);
+
+    return LayoutBuilder(
+      builder: (context, c) {
+        final side = c.maxWidth >= _switchWidth + _gap + _chipWidth;
+        final Widget content = chip == null
+            ? switcher
+            : side
+                ? Row(mainAxisSize: MainAxisSize.min, children: [switcher, const SizedBox(width: _gap), chip])
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                    children: [switcher, const SizedBox(height: _gap), chip],
+                  );
+        return Align(
+          alignment: center ? Alignment.center : AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: content,
+        );
+      },
     );
   }
 }
@@ -109,6 +129,7 @@ class _ModeSwitch extends StatelessWidget {
     required this.enabled,
     required this.tunLabel,
     required this.proxyLabel,
+    required this.pillWidth,
     required this.onChanged,
   });
 
@@ -116,6 +137,9 @@ class _ModeSwitch extends StatelessWidget {
   final bool enabled;
   final String tunLabel;
   final String proxyLabel;
+
+  /// Both halves the same fixed width, whichever is selected.
+  final double pillWidth;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -132,22 +156,27 @@ class _ModeSwitch extends StatelessWidget {
           onTap: enabled && !selected ? () => onChanged(value) : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            width: pillWidth,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: selected ? t.accent : Colors.transparent, borderRadius: radius),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 15, color: selected ? t.onAccent : t.textMuted),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: AppType.label.copyWith(
-                    color: selected ? t.onAccent : t.textMuted,
-                    fontWeight: FontWeight.w700,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 15, color: selected ? t.onAccent : t.textMuted),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: AppType.label.copyWith(
+                      color: selected ? t.onAccent : t.textMuted,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -219,7 +248,8 @@ class _Chip extends StatelessWidget {
             children: [
               Icon(icon, size: 16, color: color),
               const SizedBox(width: 8),
-              Flexible(
+              // The chip has a fixed width: the label takes what's left.
+              Expanded(
                 child: Text(
                   label,
                   maxLines: 1,

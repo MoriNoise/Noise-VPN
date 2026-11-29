@@ -6,6 +6,7 @@ import '../../core/l10n/strings.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/theme/app_type.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_toast.dart';
 
 /// Above this a QR code gets too dense to scan off a screen (raw JSON
 /// configs can be several KB).
@@ -92,9 +93,7 @@ class _QrDialog extends StatelessWidget {
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: data));
             if (!context.mounted) return;
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(s.copied)));
+            AppToast.show(context, s.copied, icon: Icons.copy_rounded);
           },
           style: TextButton.styleFrom(foregroundColor: t.accent),
           icon: const Icon(Icons.copy_rounded, size: 17),

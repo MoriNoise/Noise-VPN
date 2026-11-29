@@ -39,6 +39,12 @@ class FlutterVlessBackend implements VpnBackend {
   /// flutter_vless may hold a Windows session (or its traffic barrier).
   bool _vlessUsed = false;
 
+  /// The last session was the fast engine's.
+  bool _lastWasFast = false;
+
+  @override
+  bool get ownsReconnect => !_lastWasFast;
+
   late FlutterVless _vless;
   final _status = StreamController<VpnStatusEvent>.broadcast();
   Future<void>? _init;
@@ -175,6 +181,7 @@ class FlutterVlessBackend implements VpnBackend {
         _vlessUsed = false;
       }
       _fastActive = true;
+      _lastWasFast = true;
       try {
         await fast.start(
           config: options.tweaks.apply(config),
@@ -196,6 +203,7 @@ class FlutterVlessBackend implements VpnBackend {
       await fast.stop();
       _fastActive = false;
     }
+    _lastWasFast = false;
     _vlessUsed = true;
 
     var prepared = options.proxyOnly ? _withSocksPort(config, options.socksPort) : config;

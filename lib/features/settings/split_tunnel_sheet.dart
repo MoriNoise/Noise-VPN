@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/strings.dart';
@@ -9,6 +10,7 @@ import '../../core/theme/app_type.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_segmented.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/app_toast.dart';
 import '../vpn/running_processes.dart';
 import '../vpn/split_tunnel.dart';
 import '../vpn/vpn_controller.dart';
@@ -98,6 +100,8 @@ class _SplitTunnelPanelState extends ConsumerState<SplitTunnelPanel> {
   /// null = not opened; empty = nothing found.
   List<String>? _running;
   bool _loading = false;
+  bool _picking = false;
+  bool _typing = false;
 
   @override
   void dispose() {
@@ -113,6 +117,34 @@ class _SplitTunnelPanelState extends ConsumerState<SplitTunnelPanel> {
     if (value == null) return;
     _settings.addSplitApps([value]);
     _name.clear();
+  }
+
+  /// The Windows file dialog: a program, or a shortcut to one (Windows
+  /// resolves the shortcut to the .exe it points at).
+  Future<void> _pickProgram() async {
+    if (_picking) return;
+    final s = S.of(context);
+    setState(() => _picking = true);
+    try {
+      final file = await openFile(
+        acceptedTypeGroups: [
+          XTypeGroup(label: s.splitProgramsFilter, extensions: const ['exe', 'lnk']),
+        ],
+        confirmButtonText: s.add,
+      );
+      if (file == null || !mounted) return;
+      final name = SplitTunnel.normalize(file.path);
+      if (name == null || !name.toLowerCase().endsWith('.exe')) {
+        AppToast.show(context, s.splitPickExe, error: true);
+        return;
+      }
+      _settings.addSplitApps([name]);
+      AppToast.show(context, s.splitAdded(name));
+    } catch (e) {
+      debugPrint('pick program failed: $e');
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
   }
 
   Future<void> _loadRunning() async {
@@ -269,51 +301,81 @@ class _SplitTunnelPanelState extends ConsumerState<SplitTunnelPanel> {
             ),
           ),
         const SizedBox(height: 12),
+        // Pick the program's .exe (or a shortcut to it) instead of typing.
         Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: AppTextField(
-                label: s.splitAddLabel,
-                hint: s.splitAddHint,
-                controller: _name,
-                icon: Icons.add_box_outlined,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _addTyped(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            SizedBox(
-              height: 48,
-              child: FilledButton(
-                onPressed: _addTyped,
+              child: FilledButton.icon(
+                onPressed: _picking ? null : _pickProgram,
                 style: FilledButton.styleFrom(
                   backgroundColor: t.accent,
                   foregroundColor: t.onAccent,
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  textStyle: AppType.label.copyWith(fontWeight: FontWeight.w700),
                 ),
-                child: Text(s.add),
+                icon: const Icon(Icons.folder_open_rounded, size: 18),
+                label: Text(s.splitChooseProgram),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _loading ? null : _loadRunning,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: t.textPrimary,
+                  side: BorderSide(color: t.border),
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  textStyle: AppType.label,
+                ),
+                icon: _loading
+                    ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: t.accent))
+                    : Icon(running == null ? Icons.list_alt_rounded : Icons.refresh_rounded, size: 18, color: t.accent),
+                label: Text(s.splitRunningShort, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ),
           ],
         ),
-
-        // Running programs
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: _loading ? null : _loadRunning,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: t.textPrimary,
-            side: BorderSide(color: t.border),
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            textStyle: AppType.label,
+        // Typing a name stays possible, folded away.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _typing = !_typing),
+            style: TextButton.styleFrom(foregroundColor: t.textMuted, textStyle: AppType.caption),
+            icon: Icon(_typing ? Icons.expand_less_rounded : Icons.keyboard_rounded, size: 16),
+            label: Text(s.splitTypeName),
           ),
-          icon: _loading
-              ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: t.accent))
-              : Icon(running == null ? Icons.list_alt_rounded : Icons.refresh_rounded, size: 18, color: t.accent),
-          label: Text(s.splitRunning),
         ),
+        if (_typing)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: AppTextField(
+                  label: s.splitAddLabel,
+                  hint: s.splitAddHint,
+                  controller: _name,
+                  icon: Icons.add_box_outlined,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _addTyped(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                height: 48,
+                child: OutlinedButton(
+                  onPressed: _addTyped,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: t.accent,
+                    side: BorderSide(color: t.border),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: Text(s.add),
+                ),
+              ),
+            ],
+          ),
         if (running != null) ...[
           const SizedBox(height: 10),
           if (running.isEmpty)

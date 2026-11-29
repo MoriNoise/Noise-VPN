@@ -114,7 +114,7 @@ Write-Host ''
 if ($setByGh) {
     Write-Host 'GitHub Secrets are set. The next push builds a properly signed APK.' -ForegroundColor Green
 } else {
-    $secretsUrl = 'https://github.com/MoriNoise/noisevpn/settings/secrets/actions/new'
+    $secretsUrl = 'https://github.com/MoriNoise/Noise-VPN/settings/secrets/actions/new'
     Write-Host "Add these in GitHub -> Settings -> Secrets and variables -> Actions -> New repository secret:" -ForegroundColor Cyan
     Write-Host "  $secretsUrl"
     Write-Host ''

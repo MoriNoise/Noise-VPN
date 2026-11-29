@@ -183,7 +183,9 @@ class VpnSettings {
         },
       ),
       quickAccess: QuickAccessOptions(
-        enabled: quickAccess,
+        // Not offered on Windows (see Settings → Advanced): a tray left on
+        // from an older version is turned off.
+        enabled: quickAccess && !(!kIsWeb && defaultTargetPlatform == TargetPlatform.windows),
         label: clip(quickLabel),
         action: quickAccessOpensApp ? VlessSystemAction.openApp : VlessSystemAction.toggle,
         requireUnlock: quickAccessUnlock,

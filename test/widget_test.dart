@@ -52,6 +52,10 @@ class _TestBackend implements VpnBackend {
   Future<String> diagnostics() async => '';
   @override
   void dispose() {}
+
+  @override
+  // TODO: implement ownsReconnect
+  bool get ownsReconnect => throw UnimplementedError();
 }
 
 const _link =

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/foundation.dart';
@@ -64,6 +65,7 @@ class VpnState {
     this.upload = 0,
     this.download = 0,
     this.failure,
+    this.reconnecting = false,
   });
 
   final VpnPhase phase;
@@ -77,6 +79,9 @@ class VpnState {
   final int download;
   final VpnFailure? failure;
 
+  /// Connecting again after the Windows sing-box engine stopped by itself.
+  final bool reconnecting;
+
   bool get isActive => phase == VpnPhase.connected || phase == VpnPhase.connecting;
 
   VpnState copyWith({
@@ -89,9 +94,11 @@ class VpnState {
     int? download,
     VpnFailure? failure,
     bool clearFailure = false,
+    bool? reconnecting,
   }) {
+    final nextPhase = phase ?? this.phase;
     return VpnState(
-      phase: phase ?? this.phase,
+      phase: nextPhase,
       server: server ?? this.server,
       duration: duration ?? this.duration,
       uploadSpeed: uploadSpeed ?? this.uploadSpeed,
@@ -99,6 +106,8 @@ class VpnState {
       upload: upload ?? this.upload,
       download: download ?? this.download,
       failure: clearFailure ? null : (failure ?? this.failure),
+      // Only meaningful while connecting.
+      reconnecting: nextPhase == VpnPhase.connecting ? (reconnecting ?? this.reconnecting) : false,
     );
   }
 }
@@ -137,6 +146,17 @@ class VpnController extends Notifier<VpnState> {
 
   StreamSubscription<VpnStatusEvent>? _sub;
   Timer? _stopGuard;
+
+  /// The Windows sing-box engine doesn't reconnect by itself (flutter_vless
+  /// does): when it stops on its own, the app starts it again, with growing
+  /// pauses, within Settings → Advanced → Reconnect.
+  Timer? _retryTimer;
+  int _retryCount = 0;
+  DateTime? _connectedAt;
+
+  /// An intended stop (disconnect, restart, switching server) is underway:
+  /// its "disconnected" is not a drop.
+  bool _intentionalStop = false;
   Timer? _watchdog;
   Timer? _connectGuard;
 
@@ -164,6 +184,7 @@ class VpnController extends Notifier<VpnState> {
     ref.onDispose(() {
       _sub?.cancel();
       _stopGuard?.cancel();
+      _retryTimer?.cancel();
       _connectGuard?.cancel();
       _watchdog?.cancel();
       _lifecycle?.dispose();
@@ -223,6 +244,10 @@ class VpnController extends Notifier<VpnState> {
     final alive = await ref.read(vpnBackendProvider).isSessionAlive();
     if (alive == null) return;
 
+    if (!alive && state.phase == VpnPhase.connected && _shouldSelfHeal()) {
+      _scheduleRetry();
+      return;
+    }
     if (!alive && state.phase != VpnPhase.disconnected) {
       final wasConnecting = state.phase == VpnPhase.connecting;
       _stopGuard?.cancel();
@@ -247,6 +272,8 @@ class VpnController extends Notifier<VpnState> {
   /// traffic barrier after the app exits without an explicit stop, which
   /// leaves the machine without internet, so stop first.
   Future<AppExitResponse> _onExitRequested() async {
+    _intentionalStop = true;
+    _cancelRetry();
     if (state.phase != VpnPhase.disconnected) {
       _attempt++;
       _endAttempt();
@@ -278,6 +305,18 @@ class VpnController extends Notifier<VpnState> {
     }
     if (e.phase == VpnPhase.disconnected) _stopGuard?.cancel();
 
+    if (e.phase == VpnPhase.connected) {
+      _intentionalStop = false;
+      _cancelRetry();
+      _connectedAt ??= DateTime.now();
+    }
+
+    // The Windows sing-box engine stopped by itself: start it again.
+    if (e.phase == VpnPhase.disconnected && state.phase == VpnPhase.connected && _shouldSelfHeal()) {
+      _scheduleRetry();
+      return;
+    }
+
     if (e.phase == VpnPhase.disconnected && state.phase == VpnPhase.connecting) {
       final since = _awaitingSince;
       // Early or before start(): the "disconnected" of the session we just
@@ -286,6 +325,10 @@ class VpnController extends Notifier<VpnState> {
       // The engine gave up on its own while we waited for it.
       _attempt++;
       _endAttempt();
+      if (_retryCount > 0 && _shouldSelfHeal()) {
+        _scheduleRetry();
+        return;
+      }
       state = state.copyWith(
         phase: VpnPhase.disconnected,
         uploadSpeed: 0,
@@ -296,6 +339,7 @@ class VpnController extends Notifier<VpnState> {
       return;
     }
     if (e.phase == VpnPhase.connected || e.phase == VpnPhase.disconnected) _endAttempt();
+    if (e.phase == VpnPhase.disconnected) _connectedAt = null;
 
     final live = e.phase == VpnPhase.connected;
     state = state.copyWith(
@@ -322,16 +366,23 @@ class VpnController extends Notifier<VpnState> {
     }
   }
 
-  Future<void> connect({required String disconnectLabel}) async {
+  /// [retry]: the app restarting a session that stopped by itself.
+  Future<void> connect({required String disconnectLabel, bool retry = false}) async {
+    if (!retry) {
+      _cancelRetry();
+      _retryCount = 0;
+    }
+    _intentionalStop = false;
+    _connectedAt = null;
     final server = ref.read(resolvedServerProvider);
     if (server == null) {
-      state = state.copyWith(failure: VpnFailure.noServers);
+      state = state.copyWith(phase: VpnPhase.disconnected, failure: VpnFailure.noServers);
       return;
     }
     final backend = ref.read(vpnBackendProvider);
     _lastCommand = DateTime.now();
     if (!backend.isSupported) {
-      state = state.copyWith(failure: VpnFailure.unsupported);
+      state = state.copyWith(phase: VpnPhase.disconnected, failure: VpnFailure.unsupported);
       return;
     }
     _endAttempt();
@@ -412,6 +463,18 @@ class VpnController extends Notifier<VpnState> {
     _attempt++; // anything still in flight for this attempt is now stale
     _endAttempt();
     _lastCommand = DateTime.now();
+    _intentionalStop = true;
+    // A restart after a drop failed (server or network still down): wait and
+    // try again. A config Xray rejects won't get better, so that one stops.
+    final transient = failure == VpnFailure.startFailed || failure == VpnFailure.timeout;
+    if (_retryCount > 0 && transient && _shouldSelfHeal(ignoreIntent: true)) {
+      unawaited(ref.read(vpnBackendProvider).stop().timeout(_callTimeout).catchError((Object e) {
+        debugPrint('vpn stop after failed restart: $e');
+      }));
+      _scheduleRetry();
+      return;
+    }
+    _retryCount = 0;
     state = state.copyWith(
       phase: VpnPhase.disconnected,
       uploadSpeed: 0,
@@ -483,12 +546,26 @@ class VpnController extends Notifier<VpnState> {
   /// Applies changed settings to a running session.
   Future<void> restart({required String disconnectLabel}) async {
     if (!state.isActive) return;
+    _intentionalStop = true;
+    _cancelRetry();
+    _retryCount = 0;
     await ref.read(vpnBackendProvider).stop().timeout(_callTimeout).catchError((_) {});
     await connect(disconnectLabel: disconnectLabel);
   }
 
   Future<void> disconnect() async {
     if (state.phase == VpnPhase.disconnected) return;
+    _intentionalStop = true;
+    _retryCount = 0;
+    // Waiting between restarts: nothing is running, so just stop waiting.
+    if (_retryTimer != null) {
+      _cancelRetry();
+      _attempt++;
+      _endAttempt();
+      _lastCommand = DateTime.now();
+      state = state.copyWith(phase: VpnPhase.disconnected, uploadSpeed: 0, downloadSpeed: 0, duration: 0);
+      return;
+    }
     _lastCommand = DateTime.now();
     _attempt++; // a connect still in progress must not go on after this
     _endAttempt();
@@ -519,11 +596,69 @@ class VpnController extends Notifier<VpnState> {
     if (!state.isActive) return;
     final next = ref.read(resolvedServerProvider);
     if (next == null || next.id == state.server?.id) return;
+    _intentionalStop = true;
+    _cancelRetry();
+    _retryCount = 0;
     await ref.read(vpnBackendProvider).stop().timeout(_callTimeout).catchError((_) {});
     await connect(disconnectLabel: disconnectLabel);
   }
 
   void clearFailure() => state = state.copyWith(clearFailure: true);
+
+  bool _shouldSelfHeal({bool ignoreIntent = false}) {
+    if (_intentionalStop && !ignoreIntent) return false;
+    if (ref.read(vpnBackendProvider).ownsReconnect) return false;
+    return ref.read(vpnSettingsProvider).autoReconnect;
+  }
+
+  void _cancelRetry() {
+    _retryTimer?.cancel();
+    _retryTimer = null;
+  }
+
+  /// Waits 2, 4, 8… seconds (up to the longest pause in Settings), then
+  /// connects again. Stops after the attempts in Settings (0 = no limit).
+  void _scheduleRetry() {
+    final settings = ref.read(vpnSettingsProvider);
+    // A session that stayed up a while starts the count again.
+    final up = _connectedAt;
+    if (up != null && DateTime.now().difference(up) > const Duration(minutes: 1)) _retryCount = 0;
+    _connectedAt = null;
+
+    final limit = settings.reconnectAttempts;
+    if (limit > 0 && _retryCount >= limit) {
+      _retryCount = 0;
+      _cancelRetry();
+      _endAttempt();
+      state = state.copyWith(
+        phase: VpnPhase.disconnected,
+        uploadSpeed: 0,
+        downloadSpeed: 0,
+        duration: 0,
+        failure: VpnFailure.startFailed,
+      );
+      return;
+    }
+    final seconds = math.min(settings.reconnectMaxDelay.clamp(1, 600).toInt(), 2 << math.min(_retryCount, 8));
+    _retryCount++;
+    _endAttempt();
+    state = state.copyWith(
+      phase: VpnPhase.connecting,
+      uploadSpeed: 0,
+      downloadSpeed: 0,
+      duration: 0,
+      clearFailure: true,
+      reconnecting: true,
+    );
+    debugPrint('vpn engine stopped; reconnect #$_retryCount in ${seconds}s');
+    _cancelRetry();
+    _retryTimer = Timer(Duration(seconds: seconds), () {
+      _retryTimer = null;
+      if (state.phase != VpnPhase.connecting) return;
+      final label = S.forCode(ref.read(localeProvider).languageCode).disconnect;
+      unawaited(connect(disconnectLabel: label, retry: true));
+    });
+  }
 }
 
 final vpnControllerProvider = NotifierProvider<VpnController, VpnState>(VpnController.new);

@@ -9,6 +9,7 @@ import '../../core/theme/app_type.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_segmented.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/primary_button.dart';
 import '../qr/qr_scan_page.dart';
 import '../qr/qr_share_dialog.dart';
@@ -155,7 +156,6 @@ class _AddSourcePanelState extends ConsumerState<AddSourcePanel> {
     final s = S.of(context);
     final controller = ref.read(serversControllerProvider.notifier);
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _busy = true;
       _error = null;
@@ -187,10 +187,9 @@ class _AddSourcePanelState extends ConsumerState<AddSourcePanel> {
         if (added == 0) {
           setState(() => _error = s.errNoConfigs);
         } else {
+          // Shown on the root overlay, so it stays after the sheet closes.
+          if (mounted) AppToast.show(context, s.configsAdded(added));
           navigator.pop();
-          messenger
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(s.configsAdded(added))));
         }
       }
     } finally {

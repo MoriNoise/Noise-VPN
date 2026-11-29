@@ -9,6 +9,7 @@ import '../../core/theme/app_tokens.dart';
 import '../../core/theme/app_type.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_segmented.dart';
+import '../../core/widgets/app_toast.dart';
 import '../vpn/engine_info.dart';
 import '../vpn/vpn_backend.dart';
 import '../vpn/vpn_controller.dart';
@@ -17,6 +18,7 @@ import 'settings_widgets.dart';
 
 bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 bool get _apple => !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS);
+bool get _windows => !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
 /// Hands changed engine options to flutter_vless. While a session runs they
 /// wait for the next connect (Apple needs the tunnel stopped for this).
@@ -76,7 +78,10 @@ class _ReconnectCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = S.of(context);
     final settings = ref.watch(vpnSettingsProvider);
-    final custom = caps?.customReconnect ?? false;
+    // Windows' sing-box engine is restarted by the app itself, which honours
+    // the attempts and longest pause too.
+    final fast = _windows && !settings.windowsStrictTun && !settings.proxyOnly;
+    final custom = fast || (caps?.customReconnect ?? false);
 
     return AppCard(
       child: Column(
@@ -86,7 +91,7 @@ class _ReconnectCard extends ConsumerWidget {
           const SizedBox(height: 16),
           SwitchRow(
             title: s.autoReconnect,
-            hint: s.autoReconnectHint,
+            hint: fast ? s.autoReconnectHintFast : s.autoReconnectHint,
             value: settings.autoReconnect,
             onChanged: (v) => _changeEngine(ref, (x) => x.copyWith(autoReconnect: v)),
           ),
@@ -223,18 +228,16 @@ class _SystemCard extends ConsumerWidget {
 
   final EngineCapabilities? caps;
 
-  void _snack(BuildContext context, String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-  }
+  void _snack(BuildContext context, String text) => AppToast.show(context, text, icon: Icons.info_outline_rounded);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = S.of(context);
     final t = context.tokens;
     final settings = ref.watch(vpnSettingsProvider);
-    final quick = caps?.quickAccess ?? false;
+    // Windows' tray control drives flutter_vless's own session, not the
+    // sing-box engine the app normally uses there, so it isn't offered.
+    final quick = (caps?.quickAccess ?? false) && !_windows;
     // Desktop controls need the open desktop session anyway.
     final touch = _android || defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -435,9 +438,7 @@ class _LogDialog extends StatelessWidget {
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: log));
               if (!context.mounted) return;
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(s.copied)));
+              AppToast.show(context, s.copied, icon: Icons.copy_rounded);
             },
             icon: const Icon(Icons.copy_rounded, size: 18),
             label: Text(s.copy),
