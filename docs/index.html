@@ -631,8 +631,8 @@ footer a{color:var(--text-2)}
         <button class="app" type="button" data-app="Chrome"><span class="dot">C</span>Chrome</button>
       </div>
       <div class="routes">
-        <div class="route vpn"><b data-fa="از VPN ⟶">Through VPN ⟶</b><div id="rVpn"></div></div>
-        <div class="route direct"><b data-fa="مستقیم ⟶">Direct ⟶</b><div id="rDirect"></div></div>
+        <div class="route vpn"><b data-fa="از VPN ←">Through VPN ⟶</b><div id="rVpn"></div></div>
+        <div class="route direct"><b data-fa="مستقیم ←">Direct ⟶</b><div id="rDirect"></div></div>
       </div>
     </div>
   </div>
@@ -719,26 +719,6 @@ footer a{color:var(--text-2)}
       </a>
     </div>
     <p class="center ver-line" id="verLine" data-fa="آخرین نسخه در GitHub Releases">Latest build on GitHub Releases</p>
-  </div>
-</section>
-
-<!-- ================= PERSIAN (always visible for Persian search) ================= -->
-<section id="fa" style="padding-top:10px" lang="fa">
-  <div class="wrap">
-    <div class="glass fa-block reveal">
-      <h2>نویز وی‌پی‌ان — فیلترشکن رایگان V2Ray برای ویندوز، اندروید و مک</h2>
-      <p>نویز وی‌پی‌ان (Noise VPN) یه فیلترشکن رایگان و متن‌بازه که با هسته‌ی Xray کار می‌کنه و همه‌ی کانفیگ‌های V2Ray رو پشتیبانی می‌کنه.</p>
-      <ul>
-        <li>پشتیبانی از VLESS و Reality، XHTTP، VMess، Trojan، Shadowsocks، Hysteria2 و WireGuard</li>
-        <li>اشتراک (ساب) و کانفیگ: لینک رو بچسبون یا QR رو اسکن کن؛ حجم و تاریخ انقضا نشون داده می‌شه و خودکار به‌روز می‌شه</li>
-        <li>پینگ واقعی همه‌ی سرورها با هم و انتخاب خودکار «سریع‌ترین لوکیشن»</li>
-        <li>حالت VPN یا فقط پروکسی، مستقیم از صفحه‌ی اصلی</li>
-        <li>حالت گیمینگ در ویندوز: فقط دیسکورد یا بازی‌های انتخابی از VPN رد بشن</li>
-        <li>عبور سایت‌های ایرانی، مسدود کردن تبلیغات، Fragment برای دور زدن فیلتر SNI</li>
-        <li>آپدیت خودکار با یک کلیک در ویندوز؛ تنظیمات و سرورها سر جاش می‌مونه</li>
-      </ul>
-      <p>دانلود: ویندوز فایل setup.exe، اندروید فایل apk و مک فایل pkg از <a href="https://github.com/MoriNoise/Noise-VPN/releases/latest">صفحه‌ی Releases</a>. سؤال یا مشکل داشتی، تو تلگرام پیام بده: <a href="https://t.me/mr_wp" dir="ltr">@mr_wp</a></p>
-    </div>
   </div>
 </section>
 
@@ -845,6 +825,7 @@ footer a{color:var(--text-2)}
   var i18nEls=document.querySelectorAll("[data-fa]");
   i18nEls.forEach(function(el){el.dataset.en=el.innerHTML});
   var lang="en";
+  function goLang(l){setLang(l);store.set("lang",l)}
   function setLang(l){
     lang=l;
     root.lang=l;root.dir=l==="fa"?"rtl":"ltr";
@@ -852,10 +833,9 @@ footer a{color:var(--text-2)}
     document.getElementById("langBtn").textContent=l==="fa"?"EN":"فا";
     document.querySelectorAll("[data-set-lang]").forEach(function(b){b.classList.toggle("on",b.dataset.setLang===l)});
     renderRoutes();updateHeroOs();
-    store.set("lang",l);
   }
-  document.getElementById("langBtn").addEventListener("click",function(){setLang(lang==="fa"?"en":"fa")});
-  document.querySelectorAll("[data-set-lang]").forEach(function(b){b.addEventListener("click",function(){setLang(b.dataset.setLang)})});
+  document.getElementById("langBtn").addEventListener("click",function(){goLang(lang==="fa"?"en":"fa")});
+  document.querySelectorAll("[data-set-lang]").forEach(function(b){b.addEventListener("click",function(){goLang(b.dataset.setLang)})});
 
   /* ---------- OS detection ---------- */
   var ua=navigator.userAgent||"";
