@@ -1,953 +1,172 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noise VPN — Free V2Ray / Xray VPN Client for Windows, Android, macOS | نویز وی‌پی‌ان</title>
-<meta name="description" content="Noise VPN is a free, open-source V2Ray / Xray VPN client for Windows, Android, macOS and iOS. VLESS Reality, XHTTP, VMess, Trojan, Shadowsocks, Hysteria2, WireGuard. Real ping, subscriptions, gaming split tunnel. نویز وی‌پی‌ان، فیلترشکن رایگان و متن‌باز.">
-<meta name="keywords" content="Noise VPN, NoiseVPN, نویز وی پی ان, فیلترشکن, فیلترشکن رایگان, فیلترشکن ویندوز, V2Ray client, Xray client, VLESS, Reality, Hysteria2, WireGuard, v2rayN alternative, Windows VPN, Android VPN">
-<link rel="canonical" href="https://morinoise.github.io/Noise-VPN/">
-<meta name="robots" content="index, follow">
-<meta name="google-site-verification" content="4hRnkVQHzr0CcB9pTqgrsDXAzLwaCFqouMPn0VKQKEU" />
-<meta name="theme-color" content="#08080c">
+<p align="center">
+  <img src="docs/social-preview.png" alt="Noise VPN — free V2Ray / Xray VPN client for Windows, Android and macOS" width="100%">
+</p>
 
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Noise VPN">
-<meta property="og:title" content="Noise VPN — Free V2Ray / Xray VPN Client">
-<meta property="og:description" content="Free, open-source VPN client for Windows, Android, macOS and iOS. VLESS Reality, VMess, Trojan, Hysteria2, WireGuard.">
-<meta property="og:url" content="https://morinoise.github.io/Noise-VPN/">
-<meta property="og:image" content="https://morinoise.github.io/Noise-VPN/og.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="640">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://morinoise.github.io/Noise-VPN/og.png">
+<h1 align="center">Noise VPN</h1>
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%235b21b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='19' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='22.8' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M21.3 43.4V20.6L42.7 43.4V20.6' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<p align="center">
+  <b>Free and open-source VPN client for Windows, Android, macOS and iOS.</b><br>
+  V2Ray / Xray core · VLESS (Reality, XHTTP) · VMess · Trojan · Shadowsocks · Hysteria2 · WireGuard<br>
+  <b>نویز وی‌پی‌ان</b> — فیلترشکن رایگان و متن‌باز برای ویندوز، اندروید و مک<br><br>
+  🌐 <b><a href="https://morinoise.github.io/Noise-VPN/">morinoise.github.io/Noise-VPN</a></b>
+</p>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<p align="center">
+  <a href="https://morinoise.github.io/Noise-VPN/"><img src="https://img.shields.io/badge/website-morinoise.github.io%2FNoise--VPN-8b5cf6" alt="Website"></a>
+  <a href="https://github.com/MoriNoise/Noise-VPN/releases/latest"><img src="https://img.shields.io/github/v/release/MoriNoise/Noise-VPN?label=download&color=3b82f6" alt="Latest release"></a>
+  <a href="https://github.com/MoriNoise/Noise-VPN/releases"><img src="https://img.shields.io/github/downloads/MoriNoise/Noise-VPN/total?color=22c55e" alt="Downloads"></a>
+  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20Android%20%7C%20macOS%20%7C%20iOS-64748b" alt="Platforms">
+  <a href="https://github.com/MoriNoise/Noise-VPN/stargazers"><img src="https://img.shields.io/github/stars/MoriNoise/Noise-VPN?style=flat&color=f59e0b" alt="Stars"></a>
+</p>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Noise VPN",
-  "alternateName": ["NoiseVPN", "نویز وی‌پی‌ان"],
-  "description": "Free and open-source V2Ray / Xray VPN client for Windows, Android, macOS and iOS.",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Windows 10, Windows 11, Android 6.0+, macOS 13+, iOS 15+",
-  "url": "https://morinoise.github.io/Noise-VPN/",
-  "image": "https://morinoise.github.io/Noise-VPN/og.png",
-  "downloadUrl": "https://github.com/MoriNoise/Noise-VPN/releases/latest",
-  "codeRepository": "https://github.com/MoriNoise/Noise-VPN",
-  "inLanguage": ["en", "fa"],
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "author": { "@type": "Person", "name": "MoriNoise", "url": "https://github.com/MoriNoise", "sameAs": ["https://t.me/mr_wp"] }
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type":"Question","name":"Is Noise VPN free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Noise VPN is free and open source. It is a client: bring your own server or subscription."}},
-    {"@type":"Question","name":"Which protocols does Noise VPN support?","acceptedAnswer":{"@type":"Answer","text":"VLESS (Reality, XHTTP, TCP, WS, gRPC), VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 and WireGuard, on the Xray core."}},
-    {"@type":"Question","name":"آیا نویز وی‌پی‌ان رایگان است؟","acceptedAnswer":{"@type":"Answer","text":"بله، نویز وی‌پی‌ان یک فیلترشکن رایگان و متن‌باز است و با کانفیگ یا اشتراک V2Ray خودتان کار می‌کند."}},
-    {"@type":"Question","name":"نویز وی‌پی‌ان چه کانفیگ‌هایی را پشتیبانی می‌کند؟","acceptedAnswer":{"@type":"Answer","text":"VLESS و Reality، XHTTP، VMess، Trojan، Shadowsocks، Hysteria2 و WireGuard، به‌علاوه‌ی لینک ساب، JSON ایکس‌ری و سینگ‌باکس و Clash YAML."}}
-  ]
-}
-</script>
+<p align="center">
+  <a href="https://morinoise.github.io/Noise-VPN/">Website</a> ·
+  <a href="#download">Download</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#فارسی">فارسی</a> ·
+  <a href="#build-from-source">Build from source</a>
+</p>
 
-<style>
-/* ---------- tokens (ported from lib/core/theme/app_tokens.dart) ---------- */
-:root{
-  --a:#8B5CF6; --a-bright:#A855F7; --a-light:#C4B5FD; --a-deep:#6D28D9; --a-dark:#4C1D95; --on-a:#fff;
-  --radius:18px;
-  --font-en:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-fa:"Vazirmatn","Plus Jakarta Sans",Tahoma,system-ui,sans-serif;
-  --success:#4ADE80; --warning:#F59E0B; --danger:#F05252;
-}
-[data-theme="dark"]{
-  --bg:color-mix(in srgb,var(--a) 1.2%,#08080C);
-  --bg-alt:color-mix(in srgb,var(--a) 1.8%,#0C0C13);
-  --surface:color-mix(in srgb,var(--a) 2.2%,#13131B);
-  --raised:color-mix(in srgb,var(--a) 2.6%,#1A1A24);
-  --high:color-mix(in srgb,var(--a) 3%,#22222F);
-  --glass:color-mix(in srgb,color-mix(in srgb,var(--a) 5%,#15151F) 58%,transparent);
-  --border:color-mix(in srgb,var(--a) 5%,#262633);
-  --border-strong:color-mix(in srgb,var(--a) 6%,#383848);
-  --border-soft:rgba(255,255,255,.09);
-  --text:#F3F3F8; --text-2:#B4B4CC; --muted:#8B8BA6; --faint:#5C5C73;
-  --shadow:rgba(0,0,0,.5);
-  --a-text:var(--a-light);
-  --orb:1;
-}
-[data-theme="light"]{
-  --bg:color-mix(in srgb,var(--a) 2%,#F5F6FA);
-  --bg-alt:color-mix(in srgb,var(--a) 3%,#EDEFF6);
-  --surface:#fff;
-  --raised:color-mix(in srgb,var(--a) 1.5%,#F4F5F9);
-  --high:color-mix(in srgb,var(--a) 3%,#E9EBF2);
-  --glass:rgba(255,255,255,.62);
-  --border:color-mix(in srgb,var(--a) 5%,#E3E6EF);
-  --border-strong:color-mix(in srgb,var(--a) 7%,#CBD0DF);
-  --border-soft:rgba(255,255,255,.6);
-  --text:#12131C; --text-2:#4B5169; --muted:#5E657D; --faint:#9AA0B4;
-  --shadow:rgba(27,31,59,.12);
-  --success:#16A34A; --warning:#D97706; --danger:#DC2626;
-  --a-text:var(--a-deep);
-  --orb:.7;
-}
-:root{--card:var(--glass)}
-html.no-glass{--card:var(--surface)}
+---
 
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:linear-gradient(var(--bg-alt),var(--bg) 60%);color:var(--text);
-  font:500 16px/1.6 var(--font-en);min-height:100vh;overflow-x:hidden;
-  transition:background-color .4s,color .4s}
-html[lang="fa"] body{font-family:var(--font-fa)}
-a{color:var(--a-text);text-decoration:none}
-a:hover{text-decoration:underline}
-img{max-width:100%}
-.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+## Download
 
-/* ambient orbs — ambient_background.dart */
-.ambient{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
-.ambient i{position:absolute;border-radius:50%;filter:blur(10px);transition:background .6s}
-.ambient i:nth-child(1){width:90vmax;height:90vmax;left:-40vmax;top:-50vmax;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--a) calc(34% * var(--orb)),transparent),transparent)}
-.ambient i:nth-child(2){width:72vmax;height:72vmax;right:-38vmax;top:2vmax;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--a-deep) calc(26% * var(--orb)),transparent),transparent)}
-.ambient i:nth-child(3){width:78vmax;height:78vmax;left:-5vmax;bottom:-60vmax;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--a-bright) calc(18% * var(--orb)),transparent),transparent)}
-html.no-glass .ambient{opacity:.6}
+Get the newest build from **[Releases → Latest](https://github.com/MoriNoise/Noise-VPN/releases/latest)**, or from the **[website](https://morinoise.github.io/Noise-VPN/)**, which picks the right file for your system.
 
-.glass{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
-  box-shadow:inset 0 1px 0 var(--border-soft),0 20px 50px -30px var(--shadow)}
-html.no-glass .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+| Platform | File | Notes |
+| --- | --- | --- |
+| 🪟 **Windows 10 / 11** (x64) | `noise_vpn_windows_setup_<build>.exe` | One installer for install and update. VPN (TUN) mode needs administrator rights; the app asks for them. |
+| 🤖 **Android 6.0+** | `noise_vpn_android_build_<build>.apk` | Allow "install unknown apps" for your browser or file manager. |
+| 🍎 **macOS 13+** (Apple Silicon & Intel) | `noise_vpn_mac_installer_<build>.pkg` | If macOS blocks it: System Settings → Privacy & Security → **Open Anyway**. |
+| 📱 **iOS 15+** | — | Build from source with Xcode (see below). |
 
-/* ---------- header ---------- */
-.top{position:sticky;top:0;z-index:20;padding:12px 0;
-  background:color-mix(in srgb,var(--bg) 70%,transparent);
-  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
-  border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
-.top .wrap{display:flex;align-items:center;gap:14px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:800;font-size:18px}
-.brand:hover{text-decoration:none}
-.mark{width:34px;height:34px;flex:none;border-radius:30%;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--a) 75%,#fff),var(--a),color-mix(in srgb,var(--a) 65%,#000));
-  box-shadow:0 6px 18px -4px color-mix(in srgb,var(--a) 55%,transparent);display:grid;place-items:center}
-.mark svg{width:100%;height:100%}
-.nav{display:flex;gap:4px;margin-inline-start:auto;align-items:center}
-.nav a{color:var(--text-2);font-size:14.5px;font-weight:600;padding:8px 12px;border-radius:10px}
-.nav a:hover{color:var(--text);background:var(--high);text-decoration:none}
-.tools{display:flex;gap:6px;align-items:center}
-.icon-btn{height:36px;min-width:36px;padding:0 10px;border-radius:11px;border:1px solid var(--border);
-  background:var(--raised);color:var(--text);font:inherit;font-weight:700;font-size:13px;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.icon-btn:hover{border-color:var(--border-strong)}
-.icon-btn svg{width:17px;height:17px}
-.tg-btn{background:var(--a);color:var(--on-a);border-color:transparent}
-@media (max-width:860px){.nav{display:none}.tools{margin-inline-start:auto}}
-@media (max-width:420px){.tg-btn span{display:none}}
+The app checks GitHub for new builds by itself. On Windows it downloads, verifies and installs the update in one click, then opens again; your settings and servers are kept.
 
-/* ---------- hero ---------- */
-.hero{padding:70px 0 40px}
-.hero .wrap,.top .wrap{max-width:1440px}
-.hero-grid{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.42fr);gap:52px;align-items:center}
-@media (max-width:1240px){.hero-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:36px}}
-@media (max-width:980px){.hero-grid{grid-template-columns:1fr}.hero{padding-top:44px}}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;
-  background:color-mix(in srgb,var(--a) 12%,transparent);border:1px solid color-mix(in srgb,var(--a) 35%,transparent);
-  color:var(--a-text);font-size:13px;font-weight:700}
-.pill b{background:var(--a);color:var(--on-a);border-radius:999px;padding:1px 8px;font-size:11.5px}
-h1{font-size:clamp(40px,4.6vw,68px);line-height:1.03;letter-spacing:-.03em;margin:18px 0 18px;font-weight:800}
-html[lang="fa"] h1{letter-spacing:0;line-height:1.25}
-.grad{background:linear-gradient(100deg,var(--a-light),var(--a) 45%,var(--a-bright));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(16.5px,1.6vw,19px);color:var(--text-2);margin:0 0 28px;max-width:560px}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:14px;font-weight:800;font-size:15.5px;
-  border:1px solid var(--border);color:var(--text);background:var(--raised);cursor:pointer;font-family:inherit;transition:transform .15s,box-shadow .2s}
-.btn:hover{text-decoration:none;transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(135deg,var(--a-bright),var(--a) 50%,var(--a-deep));color:var(--on-a);border-color:transparent;
-  box-shadow:0 14px 34px -12px color-mix(in srgb,var(--a) 75%,transparent)}
-.btn.primary:hover{box-shadow:0 18px 40px -10px color-mix(in srgb,var(--a) 85%,transparent)}
-.btn svg{width:19px;height:19px}
-.btn small{display:block;font-weight:600;font-size:12px;opacity:.8}
-.meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:26px;color:var(--muted);font-size:13.5px;font-weight:600}
-.meta span{display:inline-flex;align-items:center;gap:7px}
-.meta svg{width:16px;height:16px;color:var(--success)}
+## Features
 
-/* ---------- app mock (home_screen.dart) ---------- */
-.mock{position:relative;border-radius:16px;overflow:hidden;background:var(--bg);border:1px solid var(--border-strong);
-  box-shadow:0 40px 90px -30px var(--shadow),0 0 0 1px var(--border-soft),0 30px 120px -40px color-mix(in srgb,var(--a) 50%,transparent);
-  font-size:12.5px;user-select:none}
-.mock-bar{height:30px;display:flex;align-items:center;padding:0 12px;gap:8px;background:var(--bg-alt);border-bottom:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:700}
-.mock-bar .ctl{margin-inline-start:auto;display:flex;gap:16px;letter-spacing:2px}
-.mock-body{display:grid;grid-template-columns:170px minmax(0,1fr) 270px;min-height:470px;position:relative}
-.mock-body::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(60% 70% at 15% 0%,color-mix(in srgb,var(--a) calc(26% * var(--orb)),transparent),transparent 70%),
-             radial-gradient(50% 60% at 100% 45%,color-mix(in srgb,var(--a-deep) calc(20% * var(--orb)),transparent),transparent 70%)}
-.m-rail{position:relative;padding:12px 10px;border-inline-end:1px solid var(--border);
-  background:linear-gradient(color-mix(in srgb,var(--a-dark) 35%,var(--bg-alt)),var(--bg))}
-[data-theme="light"] .m-rail{background:linear-gradient(color-mix(in srgb,var(--a) 10%,#fff),#fff)}
-.m-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:12.5px;margin-bottom:14px}
-.m-brand .mark{width:24px;height:24px}
-.m-nav{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;color:var(--text-2);font-weight:700;margin-bottom:3px}
-.m-nav.on{background:var(--a);color:var(--on-a);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--a) 70%,transparent)}
-.m-nav svg{width:13px;height:13px}
-.m-ver{position:absolute;bottom:12px;inset-inline:10px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:10.5px;font-weight:700}
-.m-ver small{display:block;color:var(--muted);font-weight:600}
-.m-ver i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--faint);margin-inline-end:5px}
-.m-ver.on i{background:var(--success);box-shadow:0 0 8px var(--success)}
-.m-main{position:relative;padding:14px;container-type:inline-size;display:flex;flex-direction:column;gap:10px;min-width:0}
-.m-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
-.m-head h4{margin:0;font-size:15px;font-weight:800}
-.m-head small{color:var(--muted);font-size:10.5px}
-.m-seg{margin-inline-start:auto;display:flex;padding:3px;border-radius:999px;background:var(--card);border:1px solid var(--border);gap:2px}
-.m-seg button{all:unset;cursor:pointer;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:700;color:var(--muted)}
-.m-seg button.on{background:var(--a);color:var(--on-a)}
-.m-card{background:var(--card);border:1px solid var(--border);border-radius:13px}
-html:not(.no-glass) .m-card{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.m-connect{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 10px;gap:4px;min-height:220px}
-.power{all:unset;cursor:pointer;width:108px;height:108px;border-radius:50%;display:grid;place-items:center;position:relative;
-  background:radial-gradient(circle,var(--raised) 55%,transparent 56%);border:2px solid var(--border-strong);transition:.35s}
-.power::before{content:"";position:absolute;inset:9px;border-radius:50%;border:2px solid color-mix(in srgb,var(--a) 45%,transparent);transition:.35s}
-.power svg{width:28px;height:28px;color:var(--a-text);transition:.35s}
-.power:hover{border-color:var(--a)}
-.power:focus-visible{outline:2px solid var(--a);outline-offset:4px}
-.m-connect.busy .power::before{border-color:transparent;border-top-color:var(--a);animation:spin .8s linear infinite}
-.m-connect.on .power{background:radial-gradient(circle,var(--a) 55%,transparent 56%);border-color:var(--a);
-  box-shadow:0 0 0 10px color-mix(in srgb,var(--a) 14%,transparent),0 0 50px color-mix(in srgb,var(--a) 60%,transparent)}
-.m-connect.on .power svg{color:var(--on-a)}
-.m-connect.on .power::before{border-color:color-mix(in srgb,#fff 40%,transparent)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.m-status{font-size:15px;font-weight:800;margin-top:10px}
-.m-hint{color:var(--muted);font-size:10.5px}
-.m-loc{margin-top:6px;display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:10.5px;padding:3px 9px;border-radius:999px;background:var(--high)}
-.cc{display:inline-grid;place-items:center;min-width:20px;height:14px;padding:0 3px;border-radius:3px;font-size:8.5px;font-weight:800;background:var(--a);color:var(--on-a);letter-spacing:.3px}
-.m-stats{display:grid;grid-template-columns:repeat(4,1fr)}
-.m-stats div{padding:10px 12px}
-.m-stats div+div{border-inline-start:1px solid var(--border)}
-.m-stats small{display:block;color:var(--muted);font-size:9.5px;font-weight:700}
-.m-stats b{white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums;font-weight:800}
-.m-plan{padding:10px 12px}
-@container (max-width:380px){.m-stats{grid-template-columns:1fr 1fr}.m-stats div:nth-child(3){border-inline-start:0}.m-stats div:nth-child(n+3){border-top:1px solid var(--border)}}
-.m-plan .row{display:flex;justify-content:space-between;font-size:10px;font-weight:700}
-.m-plan .row span:last-child{color:var(--muted)}
-.bar{height:5px;border-radius:9px;background:var(--high);margin:7px 0 5px;overflow:hidden}
-.bar i{display:block;height:100%;width:27%;border-radius:inherit;background:linear-gradient(90deg,var(--a-deep),var(--a-bright))}
-.m-plan small{color:var(--muted);font-size:9.5px}
-.m-side{position:relative;padding:14px 12px 14px 0;display:flex}
-[dir="rtl"] .m-side{padding:14px 0 14px 12px}
-.m-side .m-card{flex:1;padding:10px;display:flex;flex-direction:column;gap:6px}
-.m-search{display:flex;gap:6px}
-.m-search span{flex:1;padding:6px 8px;border-radius:8px;background:var(--raised);border:1px solid var(--border);color:var(--faint);font-size:10px}
-.m-search button{all:unset;cursor:pointer;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--a-text);font-size:10px;font-weight:800}
-.srv{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;font-weight:700;font-size:10.5px;cursor:pointer;border:1px solid transparent}
-.srv:hover{background:var(--high)}
-.srv.sel{background:color-mix(in srgb,var(--a) 12%,transparent);border-color:color-mix(in srgb,var(--a) 35%,transparent)}
-.srv small{display:block;color:var(--muted);font-weight:600;font-size:9px}
-.srv .p{white-space:nowrap;flex:none;margin-inline-start:auto;font-variant-numeric:tabular-nums;font-size:9.5px;padding:2px 6px;border-radius:999px}
-.p.g{color:var(--success);background:color-mix(in srgb,var(--success) 14%,transparent)}
-.p.y{color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)}
-.p.r{color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)}
-.fast-ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--a);color:var(--on-a)}
-.fast-ic svg{width:12px;height:12px}
-.m-group{color:var(--muted);font-size:9.5px;font-weight:800;padding:6px 8px 2px;display:flex;justify-content:space-between}
-@media (max-width:1100px) and (min-width:981px){.m-side{display:none}.mock-body{grid-template-columns:160px minmax(0,1fr)}}
-@media (max-width:760px){
-  .mock-body{grid-template-columns:1fr}
-  .m-rail,.m-side{display:none}
-}
-.mock-caption{text-align:center;color:var(--muted);font-size:13px;margin-top:14px}
+**Protocols and imports**
+- VLESS (Reality, XHTTP, TCP, WS, gRPC), VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 and WireGuard, on the Xray core.
+- Import share links, subscription URLs, WireGuard `.conf`, raw Xray JSON, sing-box JSON and Clash YAML — paste them, or **scan a QR code** (camera or a picture) on Android, iOS and macOS.
+- Show any config or subscription as a QR code to move it to your phone.
 
-/* ---------- protocol strip ---------- */
-.strip{padding:14px 0 8px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.strip-track{display:flex;gap:12px;width:max-content;animation:marquee 38s linear infinite}
-[dir="rtl"] .strip-track{animation-name:marquee-rtl}
-.strip span{padding:9px 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:14px;color:var(--text-2);white-space:nowrap}
-.strip span b{color:var(--a-text)}
-@keyframes marquee{to{transform:translateX(-50%)}}
-@keyframes marquee-rtl{to{transform:translateX(50%)}}
-@media (prefers-reduced-motion:reduce){.strip-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}}
+**Connecting**
+- **VPN (TUN)** for every app, or **Proxy only** (local SOCKS5 `127.0.0.1:8142`), switched right on the home screen.
+- Windows: fast **sing-box** TUN engine (connects in seconds, restarts itself if it stops) or flutter_vless with a **kill switch**.
+- **Gaming mode / split tunnel (Windows):** send only Discord or chosen games through the VPN and keep the rest of Windows direct — or the other way round. Pick the `.exe` from a file dialog or from the running programs. Presets for Discord, Telegram, Valorant/Riot, Steam and Spotify.
+- **Per-app proxy (Android):** all apps, only selected apps, or all except selected.
+- **Fastest location** picks the server with the lowest real ping.
 
-/* ---------- sections ---------- */
-section{padding:84px 0}
-.kicker{color:var(--a-text);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-html[lang="fa"] .kicker{letter-spacing:0}
-h2{font-size:clamp(30px,3.8vw,46px);line-height:1.1;letter-spacing:-.02em;margin:10px 0 14px;font-weight:800}
-html[lang="fa"] h2{letter-spacing:0;line-height:1.35}
-.sub{color:var(--text-2);font-size:17.5px;max-width:640px;margin:0 0 40px}
-.center{text-align:center}.center .sub{margin-inline:auto}
+**Subscriptions and ping**
+- Subscriptions with data usage and expiry, auto-update on the panel's schedule or your own.
+- Real ping through each server's own config (not a TCP ping), all servers at once like v2rayNG and Happ.
+- Test ping per subscription; fold subscriptions you don't use.
 
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.tile{padding:24px;position:relative;overflow:hidden}
-.tile h3{margin:14px 0 6px;font-size:19px;font-weight:800}
-.tile p{margin:0;color:var(--text-2);font-size:15px}
-.tile .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
-  background:color-mix(in srgb,var(--a) 15%,transparent);color:var(--a-text);border:1px solid color-mix(in srgb,var(--a) 30%,transparent)}
-.tile .ic svg{width:22px;height:22px}
-.span-2{grid-column:span 2}.span-3{grid-column:span 3}.span-4{grid-column:span 4}
-@media (max-width:980px){.bento{grid-template-columns:repeat(2,1fr)}.span-2,.span-3,.span-4{grid-column:span 1}.tile.wide{grid-column:span 2}}
-@media (max-width:620px){.bento{grid-template-columns:1fr}.tile.wide{grid-column:span 1}}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.chips span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--high);color:var(--text-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr}
+**Routing and privacy**
+- Bypass Iranian sites, block ads, bypass LAN, TLS fragment against SNI filtering.
+- DNS: Cloudflare, Google, Quad9, AdGuard or your own (TCP, DoH, …).
+- Auto-reconnect with attempts and longest pause, Android Always-on, Apple On Demand.
+- Diagnostics log that never contains configs or passwords.
 
-/* ping demo */
-.pings{margin-top:16px;display:grid;gap:7px}
-.ping-row{display:grid;grid-template-columns:34px 1fr 64px;gap:10px;align-items:center;font-size:13px;font-weight:700}
-.ping-row .track{height:7px;border-radius:9px;background:var(--high);overflow:hidden}
-.ping-row .track i{display:block;height:100%;border-radius:inherit;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
-.ping-row .v{text-align:end;font-variant-numeric:tabular-nums;color:var(--muted)}
-.ping-row.best .v{color:var(--success)}
+**App**
+- English and Persian (فارسی), light and dark themes, accent colours and a glass look.
+- Built for desktop and phone layouts.
 
-/* gaming */
-.game{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
-@media (max-width:900px){.game{grid-template-columns:1fr}}
-.flow{padding:26px}
-.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.app{all:unset;cursor:pointer;padding:12px 10px;border-radius:13px;border:1px solid var(--border);background:var(--raised);text-align:center;font-weight:700;font-size:13px;transition:.2s}
-.app .dot{display:block;width:30px;height:30px;margin:0 auto 7px;border-radius:9px;background:var(--high);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);transition:.2s}
-.app.on{border-color:color-mix(in srgb,var(--a) 50%,transparent);background:color-mix(in srgb,var(--a) 12%,var(--raised))}
-.app.on .dot{background:var(--a);color:var(--on-a);box-shadow:0 6px 16px -6px var(--a)}
-.app:focus-visible{outline:2px solid var(--a)}
-.routes{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.route{padding:12px 14px;border-radius:13px;background:var(--raised);border:1px solid var(--border);font-size:13px}
-.route b{display:block;font-size:12px;margin-bottom:4px}
-.route.vpn b{color:var(--a-text)}
-.route.direct b{color:var(--muted)}
-.route div{color:var(--text-2);min-height:20px;font-weight:600}
-.checks{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-.checks li{display:flex;gap:12px;color:var(--text-2);font-size:16px}
-.checks li svg{flex:none;width:22px;height:22px;color:var(--a-text);margin-top:2px}
-.checks b{color:var(--text)}
+## Screenshots
 
-/* theme lab */
-.lab{padding:30px;display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:center}
-@media (max-width:900px){.lab{grid-template-columns:1fr}}
-.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:360px}
-.sw{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;position:relative;transition:transform .15s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.sw:hover{transform:scale(1.08)}
-.sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px currentColor}
-.sw:focus-visible{outline:2px solid var(--text);outline-offset:3px}
-.lab-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--border)}
-.lab-row:first-of-type{border-top:0}
-.lab-row b{display:block}
-.lab-row small{color:var(--muted);font-size:13px}
-.seg{display:flex;padding:4px;border-radius:12px;background:var(--raised);border:1px solid var(--border);gap:3px}
-.seg button{all:unset;cursor:pointer;padding:7px 13px;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--muted)}
-.seg button.on{background:var(--a);color:var(--on-a)}
-.switch{all:unset;cursor:pointer;width:46px;height:27px;border-radius:999px;background:var(--high);border:1px solid var(--border-strong);position:relative;transition:.25s;flex:none}
-.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.switch[aria-checked="true"]{background:var(--a);border-color:transparent}
-.switch[aria-checked="true"]::after{inset-inline-start:22px}
-.switch:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+| Home | Proxy mode |
+| --- | --- |
+| ![Noise VPN home screen on Windows](docs/screenshots/home-en.png) | ![Noise VPN proxy only mode with the local SOCKS5 address](docs/screenshots/proxy-mode.png) |
+| **خانه (فارسی)** | **سرورها** |
+| ![نویز وی‌پی‌ان - صفحه اصلی](docs/screenshots/home-fa.png) | ![نویز وی‌پی‌ان - لیست سرورها و تست پینگ](docs/screenshots/servers-fa.png) |
 
-/* download */
-.dl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-@media (max-width:980px){.dl-grid{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:520px){.dl-grid{grid-template-columns:1fr}}
-.dl{display:flex;flex-direction:column;gap:8px;padding:22px;color:var(--text);transition:transform .2s,border-color .2s}
-.dl:hover{text-decoration:none;transform:translateY(-3px);border-color:color-mix(in srgb,var(--a) 50%,transparent)}
-.dl.mine{border-color:var(--a);box-shadow:0 0 0 1px var(--a),0 20px 50px -24px color-mix(in srgb,var(--a) 70%,transparent)}
-.dl .os{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--high);color:var(--text)}
-.dl .os svg{width:24px;height:24px}
-.dl.mine .os{background:var(--a);color:var(--on-a)}
-.dl b{font-size:19px;margin-top:6px}
-.dl small{color:var(--muted);font-size:13.5px}
-.dl .go{margin-top:auto;padding-top:10px;font-weight:800;color:var(--a-text);font-size:14px}
-.dl .tag{position:absolute;top:16px;inset-inline-end:16px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--a);color:var(--on-a);display:none}
-.dl.mine .tag{display:block}
-.ver-line{margin-top:18px;color:var(--muted);font-size:14px}
+## فارسی
 
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
-@media (max-width:860px){.steps{grid-template-columns:1fr}}
-.step{padding:24px;counter-increment:s}
-.step::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--a);color:var(--on-a);font-weight:800;margin-bottom:12px}
-.step h3{margin:0 0 6px;font-size:18px}
-.step p{margin:0;color:var(--text-2);font-size:15px}
-kbd{font-family:ui-monospace,Consolas,monospace;font-size:13px;padding:2px 7px;border-radius:6px;background:var(--high);border:1px solid var(--border-strong);border-bottom-width:2px;direction:ltr;display:inline-block}
+**نویز وی‌پی‌ان (Noise VPN)** یه فیلترشکن رایگان و متن‌بازه برای ویندوز، اندروید، مک و iOS که با هسته‌ی Xray کار می‌کنه و کانفیگ‌های V2Ray رو پشتیبانی می‌کنه: VLESS و Reality، VMess، Trojan، Shadowsocks، Hysteria2 و WireGuard.
 
-/* persian SEO block */
-.fa-block{direction:rtl;text-align:right;font-family:var(--font-fa);padding:32px}
-.fa-block h2{letter-spacing:0;line-height:1.4;font-size:clamp(26px,3vw,36px)}
-.fa-block ul{margin:0;padding-right:20px;display:grid;gap:8px;color:var(--text-2);font-size:16px}
-.fa-block p{color:var(--text-2)}
+- **سایت:** [morinoise.github.io/Noise-VPN](https://morinoise.github.io/Noise-VPN/)
+- **دانلود:** آخرین نسخه رو از [صفحه‌ی Releases](https://github.com/MoriNoise/Noise-VPN/releases/latest) یا از [سایت](https://morinoise.github.io/Noise-VPN/) بگیر. ویندوز فایل `setup.exe`، اندروید فایل `apk` و مک فایل `pkg`.
+- **اشتراک (ساب) و کانفیگ:** لینک ساب یا کانفیگ رو بچسبون یا QR رو اسکن کن. حجم و تاریخ انقضای اشتراک نشون داده می‌شه و خودکار به‌روز می‌شه.
+- **پینگ واقعی:** پینگ هر سرور با یه درخواست واقعی از داخل همون کانفیگ گرفته می‌شه، همه‌ی سرورها با هم. «سریع‌ترین لوکیشن» خودش کم‌پینگ‌ترین رو انتخاب می‌کنه.
+- **حالت VPN یا فقط پروکسی:** از همون صفحه‌ی اصلی عوض می‌شه.
+- **حالت گیمینگ (ویندوز):** فقط دیسکورد یا بازی‌هایی که خودت انتخاب می‌کنی از VPN رد بشن و بقیه‌ی ویندوز مستقیم باشه.
+- **عبور سایت‌های ایرانی، مسدود کردن تبلیغات، Fragment** برای دور زدن فیلتر SNI.
+- **آپدیت خودکار:** روی ویندوز با یه کلیک دانلود و نصب می‌شه و تنظیمات سر جاش می‌مونه.
 
-/* faq */
-.faq{max-width:820px;margin:0 auto;display:grid;gap:10px}
-details{padding:0}
-summary{cursor:pointer;list-style:none;padding:18px 22px;font-weight:800;font-size:16.5px;display:flex;justify-content:space-between;gap:12px;align-items:center}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:22px;color:var(--a-text);transition:transform .2s;flex:none}
-details[open] summary::after{transform:rotate(45deg)}
-details p{margin:0;padding:0 22px 20px;color:var(--text-2)}
+## FAQ
 
-/* telegram / final cta */
-.final{padding:44px;text-align:center;position:relative;overflow:hidden}
-.final::before{content:"";position:absolute;inset:-40%;background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 30%,transparent),transparent);pointer-events:none}
-.final>*{position:relative}
-.final h2{margin-top:0}
-.final .cta{justify-content:center}
-.tg{background:#229ED9!important;color:#fff!important;border-color:transparent!important;box-shadow:0 14px 34px -14px #229ED9}
+**Windows says "Windows protected your PC".** The installer isn't code-signed yet. Click **More info → Run anyway**.
 
-footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:28px}
-footer a{color:var(--text-2)}
+**VPN (TUN) mode says it needs administrator rights.** Press **Restart as administrator** in the app, or use **Proxy only**, which doesn't need it.
 
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
-.reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-</style>
-</head>
-<body>
-<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+**Android won't install the update over the old version.** Builds before the fixed release key were signed with a random key. Uninstall once and install the new APK; updates install over it from then on.
 
-<!-- SVG icon sprite -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-mark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22.8" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M21.3 43.4V20.6L42.7 43.4V20.6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
-  <symbol id="i-tg" viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2l-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2 6 6M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></symbol>
-  <symbol id="i-win" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.3 10.4 4.3v7.2H3zM11.3 4.2 21 2.8v8.7h-9.7zM3 12.5h7.4v7.2L3 18.7zM11.3 12.5H21v8.7l-9.7-1.4z"/></symbol>
-  <symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" d="M17.6 9.5H6.4a1 1 0 0 0-1 1V17a1.5 1.5 0 0 0 1.5 1.5h.6V21a1.2 1.2 0 0 0 2.4 0v-2.5h4.2V21a1.2 1.2 0 0 0 2.4 0v-2.5h.6a1.5 1.5 0 0 0 1.5-1.5v-6.5a1 1 0 0 0-1-1zM3.7 9.5a1.2 1.2 0 0 0-1.2 1.2v5a1.2 1.2 0 0 0 2.4 0v-5a1.2 1.2 0 0 0-1.2-1.2zm16.6 0a1.2 1.2 0 0 0-1.2 1.2v5a1.2 1.2 0 0 0 2.4 0v-5a1.2 1.2 0 0 0-1.2-1.2zM15.9 3.9l1.1-1.6a.3.3 0 0 0-.5-.3l-1.2 1.7A7 7 0 0 0 12 3a7 7 0 0 0-3.3.7L7.5 2a.3.3 0 0 0-.5.3l1.1 1.6A5.7 5.7 0 0 0 5.4 8.5h13.2a5.7 5.7 0 0 0-2.7-4.6zM9.3 6.6a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4zm5.4 0a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4z"/></symbol>
-  <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9a4.8 4.8 0 0 0-3.8-2c-1.6-.2-3.1.9-3.9.9s-2-.9-3.4-.9a5 5 0 0 0-4.2 2.6c-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.2-.1 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4a10 10 0 0 0 1.4-2.8 4.3 4.3 0 0 1-2.1-4.2zM14 5.1a4.4 4.4 0 0 0 1-3.1 4.4 4.4 0 0 0-2.9 1.5 4.1 4.1 0 0 0-1 3 3.6 3.6 0 0 0 2.9-1.4z"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-  <symbol id="i-qr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path fill="currentColor" d="M14 14h3v3h-3zM17 17h3v3h-3zM14 19h2v1h-2zM19 14h1v2h-1z"/></symbol>
-  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10v-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="i-sub" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="19" cy="17" r="2.5" fill="currentColor"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.3 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8" r="1.4" fill="currentColor"/></symbol>
-</svg>
+**Is it free?** Yes. Noise VPN is a client: bring your own server or subscription.
 
-<!-- ================= HEADER ================= -->
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="./" aria-label="Noise VPN">
-      <span class="mark"><svg><use href="#i-mark"/></svg></span>
-      <span>Noise VPN</span>
-    </a>
-    <nav class="nav" aria-label="Main">
-      <a href="#features" data-fa="امکانات">Features</a>
-      <a href="#gaming" data-fa="حالت گیمینگ">Gaming mode</a>
-      <a href="#themes" data-fa="ظاهر">Themes</a>
-      <a href="#download" data-fa="دانلود">Download</a>
-      <a href="#faq" data-fa="سؤالات">FAQ</a>
-    </nav>
-    <div class="tools">
-      <button class="icon-btn" id="langBtn" type="button" aria-label="فارسی / English">فا</button>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light / dark"><svg><use href="#i-sun"/></svg></button>
-      <a class="icon-btn tg-btn" href="https://t.me/mr_wp" target="_blank" rel="noopener" aria-label="Telegram @mr_wp"><svg><use href="#i-tg"/></svg><span dir="ltr">@mr_wp</span></a>
-    </div>
-  </div>
-</header>
+## Build from source
 
-<main>
-<!-- ================= HERO ================= -->
-<div class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="pill"><b data-fa="رایگان">FREE</b><span data-fa="متن‌باز · بدون تبلیغ · بدون ثبت‌نام">Open source · No ads · No sign-up</span></span>
-      <h1><span class="grad">Noise VPN</span><br><span data-fa="فیلترشکنی که واقعاً وصل می‌شه.">The V2Ray client that just connects.</span></h1>
-      <p class="lead" data-fa="کلاینت رایگان و متن‌باز Xray برای ویندوز، اندروید، مک و iOS. لینک ساب یا کانفیگ رو بچسبون، پینگ واقعی همه‌ی سرورها رو ببین و با یه کلیک به سریع‌ترینش وصل شو.">A free, open-source Xray client for Windows, Android, macOS and iOS. Paste a subscription or config, see the real ping of every server, and connect to the fastest one in one tap.</p>
-      <div class="cta">
-        <a class="btn primary" id="heroDl" href="https://github.com/MoriNoise/Noise-VPN/releases/latest">
-          <svg><use href="#i-dl"/></svg>
-          <span><span id="heroDlLabel" data-fa="دانلود رایگان">Download free</span><small id="heroDlOs"></small></span>
-        </a>
-        <a class="btn" href="https://github.com/MoriNoise/Noise-VPN" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg><span data-fa="سورس در گیت‌هاب">Source on GitHub</span></a>
-      </div>
-      <div class="meta">
-        <span><svg><use href="#i-check"/></svg><span data-fa="ویندوز ۱۰ و ۱۱">Windows 10 / 11</span></span>
-        <span><svg><use href="#i-check"/></svg><span data-fa="اندروید ۶ به بالا">Android 6+</span></span>
-        <span><svg><use href="#i-check"/></svg><span data-fa="مک ۱۳ به بالا">macOS 13+</span></span>
-        <span><svg><use href="#i-check"/></svg><span data-fa="آپدیت خودکار">Auto-update</span></span>
-      </div>
-    </div>
+```bash
+flutter pub get
+flutter run
+```
 
-    <!-- interactive replica of the Home screen -->
-    <div>
-      <div class="mock" id="mock" dir="ltr">
-        <div class="mock-bar"><span class="mark" style="width:14px;height:14px;border-radius:4px"><svg><use href="#i-mark"/></svg></span>Noise VPN<span class="ctl">–&nbsp;▢&nbsp;✕</span></div>
-        <div class="mock-body">
-          <aside class="m-rail">
-            <div class="m-brand"><span class="mark"><svg><use href="#i-mark"/></svg></span>Noise VPN</div>
-            <div class="m-nav on"><svg><use href="#i-home"/></svg>Home</div>
-            <div class="m-nav"><svg><use href="#i-globe"/></svg>Servers</div>
-            <div class="m-nav"><svg><use href="#i-gear"/></svg>Settings</div>
-            <div class="m-ver" id="mVer"><i></i><span id="mVerTxt">Not connected</span><small>Version 1.0.0</small></div>
-          </aside>
-          <div class="m-main">
-            <div class="m-head">
-              <div><h4>Home</h4><small>Connection status and usage</small></div>
-              <div class="m-seg" role="group" aria-label="Mode"><button class="on" type="button" data-mode="tun">VPN (TUN)</button><button type="button" data-mode="proxy">Proxy only</button></div>
-            </div>
-            <div class="m-card m-connect" id="mConnect">
-              <button class="power" id="power" type="button" aria-label="Connect"><svg><use href="#i-power"/></svg></button>
-              <div class="m-status" id="mStatus">Not connected</div>
-              <div class="m-hint" id="mHint">Tap to connect</div>
-              <div class="m-loc" id="mLoc"><span class="cc">DE</span><span>Germany · Reality</span></div>
-            </div>
-            <div class="m-card m-stats">
-              <div><small>↓ Download</small><b id="sDown">0 B/s</b></div>
-              <div><small>↑ Upload</small><b id="sUp">0 B/s</b></div>
-              <div><small>This session</small><b id="sSess">0 B</b></div>
-              <div><small>Ping</small><b id="sPing">— ms</b></div>
-            </div>
-            <div class="m-card m-plan">
-              <div class="row"><span>noise</span><span>Expires in 30 days</span></div>
-              <div class="bar"><i></i></div>
-              <small>54 GB of 200 GB used</small>
-            </div>
-          </div>
-          <aside class="m-side">
-            <div class="m-card">
-              <div class="m-search"><span>Search locations</span><button type="button" id="mTest">⟳ Test ping</button></div>
-              <div class="srv sel" data-cc="FAST"><span class="fast-ic"><svg><use href="#i-bolt"/></svg></span><span>Fastest location<small>Chosen by lowest ping</small></span><span class="p g" data-ms="84">84 ms</span></div>
-              <div class="m-group"><span>noise</span><span>5 servers</span></div>
-              <div class="srv" data-cc="DE" data-name="Germany · Reality"><span class="cc">DE</span><span>Germany<small>VLESS Reality</small></span><span class="p g" data-ms="84">84 ms</span></div>
-              <div class="srv" data-cc="NL" data-name="Netherlands · XHTTP"><span class="cc">NL</span><span>Netherlands<small>VLESS XHTTP</small></span><span class="p g" data-ms="97">97 ms</span></div>
-              <div class="srv" data-cc="FI" data-name="Finland · Hysteria2"><span class="cc">FI</span><span>Finland<small>Hysteria2</small></span><span class="p y" data-ms="168">168 ms</span></div>
-              <div class="srv" data-cc="TR" data-name="Türkiye · Trojan"><span class="cc">TR</span><span>Türkiye<small>Trojan</small></span><span class="p y" data-ms="212">212 ms</span></div>
-              <div class="srv" data-cc="US" data-name="United States · WireGuard"><span class="cc">US</span><span>United States<small>WireGuard</small></span><span class="p r" data-ms="310">310 ms</span></div>
-            </div>
-          </aside>
-        </div>
-      </div>
-      <p class="mock-caption" data-fa="این یه نمونه‌ی زنده از صفحه‌ی اصلی اپه؛ دکمه رو بزن، سرور عوض کن، پینگ بگیر.">A live replica of the app's Home screen — tap connect, pick a server, test ping.</p>
-    </div>
-  </div>
-</div>
+Use the Flutter version in `.fvmrc` / the CI workflow (3.44.5). Preview the phone layout on desktop with `--dart-define=FORM_FACTOR=phone`.
 
-<!-- protocol marquee -->
-<div class="strip" aria-label="Supported protocols">
-  <div class="strip-track" id="strip">
-    <span><b>VLESS</b> Reality</span><span><b>VLESS</b> XHTTP</span><span><b>VLESS</b> gRPC · WS · TCP</span><span><b>VMess</b></span><span><b>Trojan</b></span><span><b>Shadowsocks</b></span><span><b>Hysteria2</b></span><span><b>WireGuard</b></span><span><b>SOCKS</b></span><span>Xray-core</span><span>sing-box TUN</span><span>Clash YAML</span><span>sing-box JSON</span>
-  </div>
-</div>
+### Windows
 
-<!-- ================= FEATURES ================= -->
-<section id="features">
-  <div class="wrap">
-    <div class="center reveal">
-      <div class="kicker" data-fa="امکانات">Features</div>
-      <h2 data-fa="هر چی از یه کلاینت V2Ray می‌خوای، تو یه اپ تمیز.">Everything you want from a V2Ray client. In one clean app.</h2>
-      <p class="sub" data-fa="بدون منوهای شلوغ و تنظیمات گیج‌کننده. پیش‌فرض‌ها درستن، و هر وقت خواستی همه‌چی قابل تنظیمه.">No cluttered menus. Sensible defaults out of the box, and every knob is there when you want it.</p>
-    </div>
+The VPN runtime lives in `windows/xray/` and CMake copies it next to the exe:
 
-    <div class="bento">
-      <div class="tile glass span-3 wide reveal">
-        <div class="ic"><svg><use href="#i-pulse"/></svg></div>
-        <h3 data-fa="پینگ واقعی، نه پینگ TCP">Real ping, not TCP ping</h3>
-        <p data-fa="هر سرور با یه درخواست واقعی از داخل همون کانفیگ تست می‌شه، همه با هم. «سریع‌ترین لوکیشن» خودش بهترین رو انتخاب می‌کنه.">Each server is tested with a real request through its own config — all at once. "Fastest location" picks the winner for you.</p>
-        <div class="pings" id="pings">
-          <div class="ping-row best"><span class="cc">DE</span><span class="track"><i data-w="22"></i></span><span class="v">84 ms</span></div>
-          <div class="ping-row"><span class="cc">NL</span><span class="track"><i data-w="28"></i></span><span class="v">97 ms</span></div>
-          <div class="ping-row"><span class="cc">FI</span><span class="track"><i data-w="50"></i></span><span class="v">168 ms</span></div>
-          <div class="ping-row"><span class="cc">US</span><span class="track"><i data-w="88"></i></span><span class="v">310 ms</span></div>
-        </div>
-      </div>
+| File | Source |
+| --- | --- |
+| `xray.exe`, `geoip.dat`, `geosite.dat` | flutter_vless release `xray-windows-v26.10.31-r2` (SHA-256 checked) |
+| `tun2socks.exe`, `wintun.dll` | flutter_vless example app |
+| `sing-box.exe` | sing-box 1.14.4 official release (fast TUN engine) |
 
-      <div class="tile glass span-3 wide reveal">
-        <div class="ic"><svg><use href="#i-qr"/></svg></div>
-        <h3 data-fa="هر کانفیگی، هر جوری">Any config, any way</h3>
-        <p data-fa="لینک اشتراک، لینک‌های اشتراکی، فایل WireGuard، JSON ایکس‌ری و سینگ‌باکس یا Clash YAML. بچسبون، QR اسکن کن، یا هر جای اپ Ctrl+V بزن.">Share links, subscription URLs, WireGuard .conf, Xray or sing-box JSON and Clash YAML. Paste it, scan a QR code, or just press <kbd>Ctrl</kbd>+<kbd>V</kbd> anywhere in the app.</p>
-        <div class="chips"><span>vless://</span><span>vmess://</span><span>trojan://</span><span>ss://</span><span>hy2://</span><span>wireguard://</span><span>.conf</span><span>JSON</span><span>YAML</span></div>
-      </div>
+Debug builds run without elevation (proxy mode works; start your IDE as administrator to test TUN). Release builds ask for administrator. The installer is built with Inno Setup from `windows/installer/noisevpn.iss`.
 
-      <div class="tile glass span-2 reveal">
-        <div class="ic"><svg><use href="#i-sub"/></svg></div>
-        <h3 data-fa="اشتراک هوشمند">Smart subscriptions</h3>
-        <p data-fa="حجم مصرفی و تاریخ انقضا رو می‌بینی؛ با زمان‌بندی پنل یا زمان‌بندی خودت خودکار آپدیت می‌شه.">See data usage and expiry. Auto-updates on the panel's schedule or yours.</p>
-      </div>
-      <div class="tile glass span-2 reveal">
-        <div class="ic"><svg><use href="#i-layers"/></svg></div>
-        <h3 data-fa="VPN یا فقط پروکسی">VPN or proxy only</h3>
-        <p data-fa="حالت TUN برای همه‌ی برنامه‌ها، یا پروکسی SOCKS5 روی 127.0.0.1:8142؛ از همون صفحه‌ی اصلی عوض می‌شه.">TUN for every app, or a local SOCKS5 proxy on <code>127.0.0.1:8142</code> — switched right on the home screen.</p>
-      </div>
-      <div class="tile glass span-2 reveal">
-        <div class="ic"><svg><use href="#i-shield"/></svg></div>
-        <h3 data-fa="Fragment و ضد فیلتر SNI">Beats SNI filtering</h3>
-        <p data-fa="TLS fragment هندشیک رو تکه‌تکه می‌کنه تا از فیلتر SNI رد بشه. به‌علاوه‌ی DNS از داخل تونل.">TLS fragment splits the handshake to get past SNI filtering. Plus DNS through the tunnel, so nothing leaks.</p>
-      </div>
-      <div class="tile glass span-2 reveal">
-        <div class="ic"><svg><use href="#i-route"/></svg></div>
-        <h3 data-fa="مسیریابی هوشمند">Smart routing</h3>
-        <p data-fa="سایت‌های ایرانی مستقیم، تبلیغات و ترکرها مسدود، شبکه‌ی محلی بیرون از تونل. DNS دلخواه: Cloudflare، Google، Quad9، AdGuard یا DoH خودت.">Iranian sites go direct, ads and trackers are blocked, LAN stays local. DNS: Cloudflare, Google, Quad9, AdGuard or your own DoH.</p>
-      </div>
-      <div class="tile glass span-2 reveal">
-        <div class="ic"><svg><use href="#i-refresh"/></svg></div>
-        <h3 data-fa="هیچ‌وقت قطع نمی‌مونه">Stays connected</h3>
-        <p data-fa="اتصال مجدد خودکار، Always-on اندروید، On Demand اپل، و Kill switch که نمی‌ذاره ترافیک بیرون بره.">Auto-reconnect, Android Always-on, Apple On Demand, and a kill switch that keeps traffic inside the tunnel.</p>
-      </div>
-      <div class="tile glass span-2 reveal">
-        <div class="ic"><svg><use href="#i-bolt"/></svg></div>
-        <h3 data-fa="موتور سریع sing-box">Fast sing-box engine</h3>
-        <p data-fa="روی ویندوز با موتور TUN سینگ‌باکس در چند ثانیه وصل می‌شه و اگه بیفته خودش دوباره بالا میاد.">On Windows the sing-box TUN engine connects in seconds and restarts itself if it ever stops.</p>
-      </div>
-    </div>
-  </div>
-</section>
+### Android
 
-<!-- ================= GAMING ================= -->
-<section id="gaming">
-  <div class="wrap game">
-    <div class="reveal">
-      <div class="kicker" data-fa="حالت گیمینگ · ویندوز">Gaming mode · Windows</div>
-      <h2 data-fa="فقط دیسکورد و بازی از VPN. بقیه‌ی ویندوز مستقیم.">Only Discord and your games through the VPN. The rest stays direct.</h2>
-      <ul class="checks">
-        <li><svg><use href="#i-check"/></svg><span data-fa="<b>پینگ پایین‌تر</b> چون دانلود و مرورگر پهنای باند بازی رو نمی‌خورن."><b>Lower ping</b> because downloads and your browser don't fight your game for the tunnel.</span></li>
-        <li><svg><use href="#i-check"/></svg><span data-fa="<b>انتخاب راحت:</b> فایل exe رو از پنجره انتخاب کن یا از لیست برنامه‌های در حال اجرا."><b>Easy picking:</b> choose the .exe from a file dialog or from the running programs.</span></li>
-        <li><svg><use href="#i-check"/></svg><span data-fa="<b>پریست آماده</b> برای Discord، Telegram، Valorant/Riot، Steam و Spotify."><b>Ready presets</b> for Discord, Telegram, Valorant/Riot, Steam and Spotify.</span></li>
-        <li><svg><use href="#i-check"/></svg><span data-fa="<b>برعکسش هم هست:</b> همه از VPN به‌جز برنامه‌هایی که انتخاب کردی. روی اندروید هم پروکسی برای هر برنامه."><b>Or the other way round:</b> everything through the VPN except what you pick. Per-app proxy on Android too.</span></li>
-      </ul>
-    </div>
-    <div class="glass flow reveal">
-      <div class="lab-row" style="padding-top:0">
-        <div><b data-fa="Split tunnel (گیمینگ)">Split tunnel (gaming)</b><small data-fa="روی برنامه‌ها بزن">Tap the apps</small></div>
-        <div class="seg" role="group" aria-label="Split mode"><button class="on" type="button" data-split="only" data-fa="فقط انتخابی‌ها">Only selected</button><button type="button" data-split="bypass" data-fa="به‌جز انتخابی‌ها">All except</button></div>
-      </div>
-      <div class="apps" id="apps">
-        <button class="app on" type="button" data-app="Discord"><span class="dot">D</span>Discord</button>
-        <button class="app on" type="button" data-app="Valorant"><span class="dot">V</span>Valorant</button>
-        <button class="app" type="button" data-app="Steam"><span class="dot">S</span>Steam</button>
-        <button class="app" type="button" data-app="Telegram"><span class="dot">T</span>Telegram</button>
-        <button class="app" type="button" data-app="Spotify"><span class="dot">♫</span>Spotify</button>
-        <button class="app" type="button" data-app="Chrome"><span class="dot">C</span>Chrome</button>
-      </div>
-      <div class="routes">
-        <div class="route vpn"><b data-fa="از VPN ←">Through VPN ⟶</b><div id="rVpn"></div></div>
-        <div class="route direct"><b data-fa="مستقیم ←">Direct ⟶</b><div id="rDirect"></div></div>
-      </div>
-    </div>
-  </div>
-</section>
+`minSdk` 23. Release signing uses one fixed key from GitHub Secrets; create it once with:
 
-<!-- ================= THEMES ================= -->
-<section id="themes">
-  <div class="wrap">
-    <div class="glass lab reveal">
-      <div>
-        <div class="kicker" data-fa="ظاهر">Make it yours</div>
-        <h2 data-fa="۱۲ رنگ، تم روشن و تیره، افکت شیشه‌ای.">12 accent colours, light &amp; dark, a glass look.</h2>
-        <p class="sub" style="margin-bottom:0" data-fa="همون پالتی که توی اپه. امتحانش کن؛ کل همین صفحه عوض می‌شه. فارسی و انگلیسی هم داره، با فونت وزیرمتن.">The exact palette from the app. Try it — this whole page changes with it. Fully in English and Persian too, with the Vazirmatn font.</p>
-      </div>
-      <div>
-        <div class="lab-row">
-          <div><b data-fa="رنگ اصلی">Accent color</b></div>
-        </div>
-        <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent color"></div>
-        <div class="lab-row" style="margin-top:16px">
-          <div><b data-fa="تم">Theme</b></div>
-          <div class="seg" role="group" aria-label="Theme"><button type="button" data-set-theme="light" data-fa="روشن">Light</button><button type="button" data-set-theme="dark" data-fa="تیره">Dark</button></div>
-        </div>
-        <div class="lab-row">
-          <div><b data-fa="افکت شیشه‌ای">Glass effect</b><small data-fa="سطوح نیمه‌شفاف و رنگی روی پس‌زمینه">Translucent, tinted surfaces over the colour backdrop</small></div>
-          <button class="switch" id="glassSw" type="button" role="switch" aria-checked="true" aria-label="Glass effect"></button>
-        </div>
-        <div class="lab-row">
-          <div><b data-fa="زبان">Language</b></div>
-          <div class="seg" role="group" aria-label="Language"><button type="button" data-set-lang="en">English</button><button type="button" data-set-lang="fa">فارسی</button></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+```powershell
+powershell -ExecutionPolicy Bypass -File android\make-release-key.ps1
+```
 
-<!-- ================= HOW ================= -->
-<section id="how" style="padding-top:20px">
-  <div class="wrap">
-    <div class="center reveal">
-      <div class="kicker" data-fa="شروع در یک دقیقه">Up in a minute</div>
-      <h2 data-fa="سه قدم تا اتصال">Three steps to connected</h2>
-    </div>
-    <div class="steps" style="margin-top:34px">
-      <div class="step glass reveal"><h3 data-fa="نصب کن">Install</h3><p data-fa="فایل نصبی سیستمت رو از پایین بگیر. آپدیت‌های بعدی خودکارن.">Grab the installer for your system below. Future updates install themselves.</p></div>
-      <div class="step glass reveal"><h3 data-fa="کانفیگ رو بچسبون">Paste your config</h3><p data-fa="لینک ساب یا کانفیگ رو کپی کن و توی اپ Ctrl+V بزن، یا QR رو اسکن کن.">Copy your subscription or config and press <kbd>Ctrl</kbd>+<kbd>V</kbd> in the app — or scan the QR code.</p></div>
-      <div class="step glass reveal"><h3 data-fa="وصل شو">Connect</h3><p data-fa="«سریع‌ترین لوکیشن» کم‌پینگ‌ترین سرور رو انتخاب می‌کنه. دکمه رو بزن، تمام.">"Fastest location" picks the lowest-ping server. Tap the button. Done.</p></div>
-    </div>
-  </div>
-</section>
+Without the key, release builds are signed with the debug key.
 
-<!-- ================= DOWNLOAD ================= -->
-<section id="download">
-  <div class="wrap">
-    <div class="center reveal">
-      <div class="kicker" data-fa="دانلود">Download</div>
-      <h2 data-fa="رایگان، برای همه‌ی دستگاه‌هات">Free, for all your devices</h2>
-      <p class="sub" data-fa="Noise VPN یه کلاینته: سرور یا اشتراک خودت رو بیار.">Noise VPN is a client: bring your own server or subscription.</p>
-    </div>
-    <div class="dl-grid">
-      <a class="dl glass reveal" id="dl-win" style="position:relative" href="https://github.com/MoriNoise/Noise-VPN/releases/latest">
-        <span class="tag" data-fa="سیستم شما">Your system</span>
-        <span class="os"><svg><use href="#i-win"/></svg></span>
-        <b>Windows</b><small data-fa="ویندوز ۱۰ / ۱۱ (x64) · فایل setup.exe · نصب و آپدیت با یک فایل">10 / 11 (x64) · setup.exe · one installer for install and update</small>
-        <span class="go" data-fa="دانلود ←">Download →</span>
-      </a>
-      <a class="dl glass reveal" id="dl-android" style="position:relative" href="https://github.com/MoriNoise/Noise-VPN/releases/latest">
-        <span class="tag" data-fa="سیستم شما">Your system</span>
-        <span class="os"><svg><use href="#i-android"/></svg></span>
-        <b>Android</b><small data-fa="اندروید ۶ به بالا · فایل apk · پروکسی برای هر برنامه">6.0+ · .apk · per-app proxy, Always-on</small>
-        <span class="go" data-fa="دانلود ←">Download →</span>
-      </a>
-      <a class="dl glass reveal" id="dl-mac" style="position:relative" href="https://github.com/MoriNoise/Noise-VPN/releases/latest">
-        <span class="tag" data-fa="سیستم شما">Your system</span>
-        <span class="os"><svg><use href="#i-apple"/></svg></span>
-        <b>macOS</b><small data-fa="مک ۱۳ به بالا · Apple Silicon و Intel · فایل pkg">13+ · Apple Silicon &amp; Intel · .pkg</small>
-        <span class="go" data-fa="دانلود ←">Download →</span>
-      </a>
-      <a class="dl glass reveal" id="dl-ios" style="position:relative" href="https://github.com/MoriNoise/Noise-VPN#ios-needs-a-mac-with-xcode-and-a-real-iphone">
-        <span class="tag" data-fa="سیستم شما">Your system</span>
-        <span class="os"><svg><use href="#i-phone"/></svg></span>
-        <b>iOS</b><small data-fa="iOS ۱۵ به بالا · فعلاً با Xcode از سورس بیلد کن">15+ · build from source with Xcode for now</small>
-        <span class="go" data-fa="راهنمای بیلد ←">Build guide →</span>
-      </a>
-    </div>
-    <p class="center ver-line" id="verLine" data-fa="آخرین نسخه در GitHub Releases">Latest build on GitHub Releases</p>
-  </div>
-</section>
+### macOS (needs a Mac with Xcode)
 
-<!-- ================= FAQ ================= -->
-<section id="faq">
-  <div class="wrap">
-    <div class="center reveal"><div class="kicker" data-fa="سؤالات متداول">FAQ</div><h2 data-fa="سؤالاتی که زیاد می‌پرسن">Questions people ask</h2></div>
-    <div class="faq" style="margin-top:30px">
-      <details class="glass"><summary data-fa="نویز وی‌پی‌ان رایگانه؟">Is Noise VPN free?</summary><p data-fa="بله، کاملاً رایگان و متن‌بازه. نویز یه کلاینته؛ کانفیگ یا اشتراک V2Ray خودت رو واردش می‌کنی.">Yes, completely free and open source. Noise VPN is a client: bring your own server or subscription.</p></details>
-      <details class="glass"><summary data-fa="ویندوز می‌گه «Windows protected your PC»">Windows says "Windows protected your PC"</summary><p data-fa="نصب‌کننده هنوز امضای دیجیتال نداره. روی More info و بعد Run anyway بزن.">The installer isn't code-signed yet. Click More info → Run anyway.</p></details>
-      <details class="glass"><summary data-fa="حالت VPN (TUN) دسترسی ادمین می‌خواد">VPN (TUN) mode asks for administrator rights</summary><p data-fa="توی اپ دکمه‌ی Restart as administrator رو بزن، یا از حالت «فقط پروکسی» استفاده کن که ادمین نمی‌خواد.">Press Restart as administrator in the app, or use Proxy only, which doesn't need it.</p></details>
-      <details class="glass"><summary data-fa="اندروید آپدیت رو روی نسخه‌ی قبلی نصب نمی‌کنه">Android won't install the update over the old version</summary><p data-fa="نسخه‌های قدیمی با کلید تصادفی امضا شده بودن. یه بار حذف کن و APK جدید رو نصب کن؛ از اون به بعد آپدیت‌ها روی هم نصب می‌شن.">Builds before the fixed release key were signed with a random key. Uninstall once and install the new APK; updates install over it from then on.</p></details>
-      <details class="glass"><summary data-fa="لاگ‌ها کانفیگ یا رمز منو نگه می‌دارن؟">Do the logs keep my configs or passwords?</summary><p data-fa="نه. لاگ عیب‌یابی هیچ‌وقت کانفیگ یا رمز نداره.">No. The diagnostics log never contains configs or passwords.</p></details>
-    </div>
-  </div>
-</section>
+```bash
+flutter pub get
+dart run flutter_vless:setup_macos_vpn \
+  --bundle-id com.noise.vpn.noisevpn \
+  --group-id group.com.noise.vpn.noisevpn \
+  --team-id YOUR_TEAM_ID
+open macos/Runner.xcworkspace
+```
 
-<!-- ================= FINAL CTA ================= -->
-<section style="padding-top:20px">
-  <div class="wrap">
-    <div class="glass final reveal">
-      <h2 data-fa="امروز امتحانش کن. رایگانه.">Try it today. It's free.</h2>
-      <p class="sub" style="margin-inline:auto" data-fa="سؤال، باگ یا پیشنهاد داشتی، مستقیم تو تلگرام پیام بده. اگه خوشت اومد، با یه ستاره تو گیت‌هاب کمک کن بقیه هم پیداش کنن.">Questions, bugs or ideas? Message me on Telegram. If you like it, a ⭐ on GitHub helps other people find it.</p>
-      <div class="cta">
-        <a class="btn primary" href="#download"><svg><use href="#i-dl"/></svg><span data-fa="دانلود رایگان">Download free</span></a>
-        <a class="btn tg" href="https://t.me/mr_wp" target="_blank" rel="noopener"><svg><use href="#i-tg"/></svg><span dir="ltr">@mr_wp</span></a>
-        <a class="btn" href="https://github.com/MoriNoise/Noise-VPN" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg><span data-fa="ستاره در گیت‌هاب">Star on GitHub</span></a>
-      </div>
-    </div>
-  </div>
-</section>
-</main>
+In Xcode, select your Team on both `Runner` and `XrayTunnel`, then `flutter run -d macos`.
 
-<footer>
-  <div class="wrap">
-    <span><span data-fa="نویز وی‌پی‌ان متن‌بازه">Noise VPN is open source</span> · <a href="https://github.com/MoriNoise/Noise-VPN">github.com/MoriNoise/Noise-VPN</a></span>
-    <span><span data-fa="ساخته‌شده با">Built on</span> Xray-core · sing-box · flutter_vless · <a href="https://t.me/mr_wp" dir="ltr">Telegram @mr_wp</a></span>
-  </div>
-</footer>
+### iOS (needs a Mac with Xcode and a real iPhone)
 
-<script>
-(function(){
-  "use strict";
-  var REPO = "MoriNoise/Noise-VPN";
-  var root = document.documentElement;
-  var store = {
-    get:function(k){try{return localStorage.getItem("nv-"+k)}catch(e){return null}},
-    set:function(k,v){try{localStorage.setItem("nv-"+k,v)}catch(e){}}
-  };
+`Runner` already has its entitlements and the Keychain group. Add the Packet Tunnel target in Xcode:
 
-  /* ---------- accents: lib/core/theme/app_accent.dart ---------- */
-  var ACCENTS = [
-    ["violet","#8B5CF6","#A855F7","#C4B5FD","#6D28D9","#4C1D95"],
-    ["indigo","#6366F1","#818CF8","#A5B4FC","#4338CA","#312E81"],
-    ["blue","#3B82F6","#60A5FA","#93C5FD","#1D4ED8","#1E3A8A"],
-    ["cyan","#06B6D4","#22D3EE","#67E8F9","#0E7490","#164E63"],
-    ["teal","#14B8A6","#2DD4BF","#5EEAD4","#0F766E","#134E4A"],
-    ["emerald","#10B981","#34D399","#6EE7B7","#047857","#064E3B"],
-    ["amber","#F59E0B","#FBBF24","#FCD34D","#B45309","#78350F"],
-    ["orange","#F97316","#FB923C","#FDBA74","#C2410C","#7C2D12"],
-    ["rose","#F43F5E","#FB7185","#FDA4AF","#BE123C","#881337"],
-    ["red","#EF4444","#F87171","#FCA5A5","#B91C1C","#7F1D1D"],
-    ["pink","#EC4899","#F472B6","#F9A8D4","#BE185D","#831843"],
-    ["slate","#64748B","#94A3B8","#CBD5E1","#334155","#1E293B"]
-  ];
-  function lum(hex){
-    var c=[1,3,5].map(function(i){var v=parseInt(hex.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});
-    return .2126*c[0]+.7152*c[1]+.0722*c[2];
-  }
-  var swWrap=document.getElementById("swatches");
-  ACCENTS.forEach(function(a){
-    var b=document.createElement("button");
-    b.type="button";b.className="sw";b.style.background="linear-gradient(135deg,"+a[2]+","+a[1]+" 55%,"+a[4]+")";
-    b.style.color=a[1];b.setAttribute("role","radio");b.setAttribute("aria-label",a[0]);b.dataset.id=a[0];
-    b.addEventListener("click",function(){setAccent(a[0])});
-    swWrap.appendChild(b);
-  });
-  function setAccent(id){
-    var a=ACCENTS.filter(function(x){return x[0]===id})[0]||ACCENTS[0];
-    var s=root.style;
-    s.setProperty("--a",a[1]);s.setProperty("--a-bright",a[2]);s.setProperty("--a-light",a[3]);
-    s.setProperty("--a-deep",a[4]);s.setProperty("--a-dark",a[5]);
-    s.setProperty("--on-a",lum(a[1])>.55?"#14131A":"#fff");
-    Array.prototype.forEach.call(swWrap.children,function(b){var on=b.dataset.id===a[0];b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
-    store.set("accent",a[0]);
-  }
+1. `flutter pub get`, `flutter build ios --config-only`, open `ios/Runner.xcworkspace`.
+2. **File → New → Target… → Network Extension**, name `XrayTunnel`, Swift, Provider Type **Packet Tunnel**.
+3. Replace the files Xcode created in `ios/XrayTunnel/` with those in `ios/XrayTunnel_template/`, then delete the template folder.
+4. `XrayTunnel` target: iOS **15.0**, Bundle ID `com.noise.vpn.noisevpn.XrayTunnel`, Code Signing Entitlements `XrayTunnel/XrayTunnel.entitlements`, and add the local package `ios/Flutter/ephemeral/Packages/.packages/flutter_vless-1.1.7` (product **flutter-vless-tunnel-support**, to `XrayTunnel` only).
+5. Select your Team on both targets; both need **App Groups** (`group.com.noise.vpn.noisevpn`) and **Network Extensions** (Packet Tunnel).
+6. Run on a real iPhone.
 
-  /* ---------- theme / glass ---------- */
-  var themeBtn=document.getElementById("themeBtn");
-  function setTheme(t){
-    root.dataset.theme=t;
-    themeBtn.innerHTML='<svg><use href="#i-'+(t==="dark"?"sun":"moon")+'"/></svg>';
-    document.querySelectorAll("[data-set-theme]").forEach(function(b){b.classList.toggle("on",b.dataset.setTheme===t)});
-    var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#08080c":"#f5f6fa";
-    store.set("theme",t);
-  }
-  themeBtn.addEventListener("click",function(){setTheme(root.dataset.theme==="dark"?"light":"dark")});
-  document.querySelectorAll("[data-set-theme]").forEach(function(b){b.addEventListener("click",function(){setTheme(b.dataset.setTheme)})});
-  var glassSw=document.getElementById("glassSw");
-  function setGlass(on){root.classList.toggle("no-glass",!on);glassSw.setAttribute("aria-checked",on);store.set("glass",on?"1":"0")}
-  glassSw.addEventListener("click",function(){setGlass(glassSw.getAttribute("aria-checked")!=="true")});
+### Releases
 
-  /* ---------- language ---------- */
-  var i18nEls=document.querySelectorAll("[data-fa]");
-  i18nEls.forEach(function(el){el.dataset.en=el.innerHTML});
-  var lang="en";
-  function goLang(l){setLang(l);store.set("lang",l)}
-  function setLang(l){
-    lang=l;
-    root.lang=l;root.dir=l==="fa"?"rtl":"ltr";
-    i18nEls.forEach(function(el){el.innerHTML=l==="fa"?el.dataset.fa:el.dataset.en});
-    document.getElementById("langBtn").textContent=l==="fa"?"EN":"فا";
-    document.querySelectorAll("[data-set-lang]").forEach(function(b){b.classList.toggle("on",b.dataset.setLang===l)});
-    renderRoutes();updateHeroOs();
-  }
-  document.getElementById("langBtn").addEventListener("click",function(){goLang(lang==="fa"?"en":"fa")});
-  document.querySelectorAll("[data-set-lang]").forEach(function(b){b.addEventListener("click",function(){goLang(b.dataset.setLang)})});
+Every push to `main` builds Windows (`setup.exe`), Android (`.apk`) and macOS (`.pkg`) in GitHub Actions and publishes them as release `build-<number>`. The app uses that number to find updates.
 
-  /* ---------- OS detection ---------- */
-  var ua=navigator.userAgent||"";
-  var os=/Android/i.test(ua)?"android":/iPhone|iPad|iPod/i.test(ua)?"ios":/Mac/i.test(ua)?"mac":/Win/i.test(ua)?"win":null;
-  var OS_NAME={win:["Windows","ویندوز"],android:["Android","اندروید"],mac:["macOS","مک"],ios:["iOS","iOS"]};
-  if(os){var card=document.getElementById("dl-"+os);if(card)card.classList.add("mine")}
-  function updateHeroOs(){
-    var small=document.getElementById("heroDlOs");
-    if(!os||os==="ios"){small.textContent=lang==="fa"?"ویندوز · اندروید · مک":"Windows · Android · macOS";return}
-    small.textContent=(lang==="fa"?"برای ":"for ")+OS_NAME[os][lang==="fa"?1:0];
-  }
-  var heroDl=document.getElementById("heroDl");
-  if(os==="ios")heroDl.href="#download";
+## Credits
 
-  /* ---------- latest release assets ---------- */
-  fetch("https://api.github.com/repos/"+REPO+"/releases/latest").then(function(r){return r.ok?r.json():Promise.reject()}).then(function(rel){
-    var pick=function(re){return (rel.assets||[]).filter(function(a){return re.test(a.name)})[0]};
-    var map={win:/\.exe$/i,android:/\.apk$/i,mac:/\.pkg$/i};
-    Object.keys(map).forEach(function(k){
-      var a=pick(map[k]);if(!a)return;
-      document.getElementById("dl-"+k).href=a.browser_download_url;
-      if(os===k)heroDl.href=a.browser_download_url;
-    });
-    var name=rel.name||rel.tag_name;
-    if(name){var v=document.getElementById("verLine");v.dataset.en="Latest: "+name;v.dataset.fa="آخرین نسخه: "+name;v.innerHTML=lang==="fa"?v.dataset.fa:v.dataset.en}
-  }).catch(function(){});
+- [flutter_vless](https://pub.dev/packages/flutter_vless) (MIT) — the VPN engine bridge.
+- [Xray-core](https://github.com/XTLS/Xray-core) (MPL-2.0) — the proxy core.
+- [sing-box](https://github.com/SagerNet/sing-box) (GPL-3.0) — the fast Windows TUN engine, shipped unmodified with its license.
+- [mobile_scanner](https://pub.dev/packages/mobile_scanner), [qr_flutter](https://pub.dev/packages/qr_flutter) — QR codes.
 
-  /* ---------- app mock ---------- */
-  var conn=document.getElementById("mConnect"),power=document.getElementById("power");
-  var st=document.getElementById("mStatus"),hint=document.getElementById("mHint"),ver=document.getElementById("mVer"),verTxt=document.getElementById("mVerTxt");
-  var sDown=document.getElementById("sDown"),sUp=document.getElementById("sUp"),sSess=document.getElementById("sSess"),sPing=document.getElementById("sPing");
-  var state="off",timer=null,session=0,curPing=84;
-  function fmt(b){var u=["B","KB","MB","GB"],i=0;while(b>=1024&&i<3){b/=1024;i++}return (i?b.toFixed(1):Math.round(b))+" "+u[i]}
-  function setState(s){
-    state=s;conn.classList.toggle("busy",s==="busy");conn.classList.toggle("on",s==="on");ver.classList.toggle("on",s==="on");
-    var txt={off:["Not connected","Tap to connect"],busy:["Connecting…","Tap to cancel"],on:["Connected","Tap to disconnect"]}[s];
-    st.textContent=txt[0];hint.textContent=txt[1];verTxt.textContent=txt[0];
-    power.setAttribute("aria-label",s==="on"?"Disconnect":"Connect");
-    clearInterval(timer);
-    if(s==="on"){
-      sPing.textContent=curPing+" ms";
-      timer=setInterval(function(){
-        var d=(1.2+Math.random()*4.5)*1048576,u=(60+Math.random()*420)*1024;session+=d+u;
-        sDown.textContent=fmt(d)+"/s";sUp.textContent=fmt(u)+"/s";sSess.textContent=fmt(session);
-      },900);
-    }else{sDown.textContent="0 B/s";sUp.textContent="0 B/s";if(s==="off"){sPing.textContent="— ms"}}
-  }
-  var pending=null;
-  power.addEventListener("click",function(){
-    if(state==="off"){setState("busy");pending=setTimeout(function(){setState("on")},1300)}
-    else{clearTimeout(pending);setState("off")}
-  });
-  document.querySelectorAll(".m-seg button").forEach(function(b){b.addEventListener("click",function(){
-    document.querySelectorAll(".m-seg button").forEach(function(x){x.classList.toggle("on",x===b)});
-    if(state==="on"){setState("busy");pending=setTimeout(function(){setState("on")},700)}
-  })});
-  var loc=document.getElementById("mLoc");
-  document.querySelectorAll(".srv").forEach(function(r){r.addEventListener("click",function(){
-    document.querySelectorAll(".srv").forEach(function(x){x.classList.toggle("sel",x===r)});
-    var target=r.dataset.cc==="FAST"?document.querySelector('.srv[data-cc="DE"]'):r;
-    loc.innerHTML='<span class="cc">'+target.dataset.cc+'</span><span>'+(r.dataset.cc==="FAST"?"Fastest · ":"")+target.dataset.name+'</span>';
-    curPing=parseInt(target.querySelector(".p").dataset.ms,10);
-    if(state==="on"){setState("busy");pending=setTimeout(function(){setState("on")},800)}
-  })});
-  document.getElementById("mTest").addEventListener("click",function(){
-    var ps=document.querySelectorAll(".m-side .p");
-    ps.forEach(function(p){p.textContent="…"});
-    setTimeout(function(){ps.forEach(function(p){
-      var base=parseInt(p.dataset.ms,10),v=Math.max(40,Math.round(base*(.85+Math.random()*.3)));
-      p.textContent=v+" ms";p.className="p "+(v<130?"g":v<250?"y":"r");
-    })},900);
-  });
-
-  /* ---------- gaming split demo ---------- */
-  var split="only";
-  function renderRoutes(){
-    var sel=[],rest=[];
-    document.querySelectorAll(".app").forEach(function(a){(a.classList.contains("on")?sel:rest).push(a.dataset.app)});
-    var vpn=split==="only"?sel:rest,direct=split==="only"?rest:sel;
-    var other=lang==="fa"?"بقیه‌ی ویندوز":"rest of Windows";
-    if(split==="only")direct=direct.concat(other);else vpn=vpn.concat(other);
-    document.getElementById("rVpn").textContent=vpn.join(" · ")||"—";
-    document.getElementById("rDirect").textContent=direct.join(" · ")||"—";
-  }
-  document.querySelectorAll(".app").forEach(function(a){a.addEventListener("click",function(){a.classList.toggle("on");a.setAttribute("aria-pressed",a.classList.contains("on"));renderRoutes()})});
-  document.querySelectorAll("[data-split]").forEach(function(b){b.addEventListener("click",function(){
-    split=b.dataset.split;document.querySelectorAll("[data-split]").forEach(function(x){x.classList.toggle("on",x===b)});renderRoutes();
-  })});
-
-  /* ---------- marquee: duplicate for seamless loop ---------- */
-  var strip=document.getElementById("strip");strip.innerHTML+=strip.innerHTML;
-  strip.querySelectorAll("span").forEach(function(s,i){if(i>=13)s.setAttribute("aria-hidden","true")});
-
-  /* ---------- reveal on scroll + ping bars ---------- */
-  var pingsDone=false;
-  function fillPings(){if(pingsDone)return;pingsDone=true;document.querySelectorAll("#pings i").forEach(function(i,n){setTimeout(function(){i.style.width=i.dataset.w+"%";i.style.background=n===0?"var(--success)":"linear-gradient(90deg,var(--a-deep),var(--a-bright))"},n*140)})}
-  if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");if(e.target.querySelector("#pings"))fillPings();io.unobserve(e.target)}})},{threshold:.12});
-    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
-  }else{document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in")});fillPings()}
-
-  /* ---------- init ---------- */
-  setAccent(store.get("accent")||"violet");
-  setTheme(store.get("theme")||"dark");
-  setGlass(store.get("glass")!=="0");
-  var navFa=(navigator.languages||[navigator.language||""]).some(function(l){return /^fa/i.test(l)});
-  setLang(store.get("lang")||(navFa?"fa":"en"));
-  renderRoutes();
-})();
-</script>
-</body>
-</html>
+If Noise VPN helps you, a ⭐ on GitHub helps other people find it.
