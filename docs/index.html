@@ -1,93 +1,215 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Noise VPN — Free V2Ray / Xray VPN for Windows, Android & macOS | نویز وی‌پی‌ان</title>
-  <meta name="description" content="Noise VPN is a free, open-source VPN client for Windows, Android, macOS and iOS. VLESS Reality, VMess, Trojan, Shadowsocks, Hysteria2 and WireGuard on the Xray core. نویز وی‌پی‌ان، فیلترشکن رایگان و متن‌باز.">
-  <meta name="keywords" content="Noise VPN, NoiseVPN, MoriNoise, نویز وی پی ان, فیلترشکن, VPN, V2Ray, Xray, VLESS, Reality, VMess, Trojan, Hysteria2, WireGuard, sing-box, Windows VPN, Android VPN">
-  <link rel="canonical" href="https://morinoise.github.io/Noise-VPN/">
-  <!-- Google Search Console: paste your verification tag here, e.g.
-  <meta name="google-site-verification" content="XXXXXXXX"> -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Noise VPN — free V2Ray / Xray VPN client">
-  <meta property="og:description" content="Free, open-source VPN for Windows, Android, macOS and iOS. VLESS Reality, VMess, Trojan, Hysteria2, WireGuard.">
-  <meta property="og:url" content="https://morinoise.github.io/Noise-VPN/">
-  <meta property="og:image" content="https://morinoise.github.io/Noise-VPN/social-preview.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Noise VPN",
-    "alternateName": ["NoiseVPN", "نویز وی‌پی‌ان"],
-    "operatingSystem": "Windows, Android, macOS, iOS",
-    "applicationCategory": "UtilitiesApplication",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "downloadUrl": "https://github.com/MoriNoise/Noise-VPN/releases/latest",
-    "url": "https://morinoise.github.io/Noise-VPN/",
-    "image": "https://morinoise.github.io/Noise-VPN/social-preview.png",
-    "author": { "@type": "Person", "name": "MoriNoise", "url": "https://github.com/MoriNoise" }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noise VPN — Free V2Ray / Xray VPN Client for Windows, Android, macOS | نویز وی‌پی‌ان</title>
+<meta name="description" content="Noise VPN is a free, open-source V2Ray / Xray VPN client for Windows, Android, macOS and iOS. VLESS Reality, XHTTP, VMess, Trojan, Shadowsocks, Hysteria2, WireGuard. نویز وی‌پی‌ان، فیلترشکن رایگان و متن‌باز.">
+<meta name="keywords" content="Noise VPN, NoiseVPN, نویز وی پی ان, فیلترشکن, فیلترشکن رایگان, V2Ray client, Xray client, VLESS, Reality, Hysteria2, WireGuard, v2rayN alternative, Windows VPN, Android VPN">
+<link rel="canonical" href="https://morinoise.github.io/Noise-VPN/">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="4hRnkVQHzr0CcB9pTqgrsDXAzLwaCFqouMPn0VKQKEU" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Noise VPN">
+<meta property="og:title" content="Noise VPN — Free V2Ray / Xray VPN Client">
+<meta property="og:description" content="Free, open-source VPN client for Windows, Android, macOS and iOS. VLESS Reality, VMess, Trojan, Hysteria2, WireGuard.">
+<meta property="og:url" content="https://morinoise.github.io/Noise-VPN/">
+<meta property="og:image" content="https://morinoise.github.io/Noise-VPN/og.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Noise VPN",
+  "alternateName": ["NoiseVPN", "نویز وی‌پی‌ان"],
+  "description": "Free and open-source V2Ray / Xray VPN client for Windows, Android, macOS and iOS.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows 10, Windows 11, Android 6.0+, macOS 13+, iOS 15+",
+  "url": "https://morinoise.github.io/Noise-VPN/",
+  "downloadUrl": "https://github.com/MoriNoise/Noise-VPN/releases/latest",
+  "codeRepository": "https://github.com/MoriNoise/Noise-VPN",
+  "license": "https://github.com/MoriNoise/Noise-VPN",
+  "inLanguage": ["en", "fa"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "MoriNoise", "url": "https://github.com/MoriNoise" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Is Noise VPN free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Noise VPN is free and open source. It is a client: bring your own server or subscription."}},
+    {"@type":"Question","name":"Which protocols does Noise VPN support?","acceptedAnswer":{"@type":"Answer","text":"VLESS (Reality, XHTTP, TCP, WS, gRPC), VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 and WireGuard, on the Xray core."}},
+    {"@type":"Question","name":"آیا نویز وی‌پی‌ان رایگان است؟","acceptedAnswer":{"@type":"Answer","text":"بله، نویز وی‌پی‌ان یک فیلترشکن رایگان و متن‌باز است و با کانفیگ یا اشتراک V2Ray خودتان کار می‌کند."}}
+  ]
+}
+</script>
+
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --line:#222838; --text:#e8ebf2; --muted:#9aa3b5;
+    --accent:#5eead4; --accent2:#818cf8;
   }
-  </script>
-  <style>
-    :root { --bg:#0a0f1e; --card:#121a30; --text:#eef2ff; --muted:#a3b1d1; --accent:#3b82f6; --border:#22305a; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(1200px 600px at 80% -10%, #1d3b8a55, transparent), var(--bg); color: var(--text); line-height: 1.6; }
-    main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 64px; }
-    header { text-align: center; }
-    h1 { font-size: clamp(36px, 6vw, 56px); margin: 0 0 8px; letter-spacing: -0.02em; }
-    .lead { color: var(--muted); font-size: 18px; margin: 0 auto 28px; max-width: 720px; }
-    .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; }
-    .btn.primary { background: var(--accent); color: #fff; }
-    .btn.ghost { border: 1px solid var(--border); color: var(--text); }
-    .shot { margin: 40px 0; border-radius: 16px; border: 1px solid var(--border); width: 100%; height: auto; box-shadow: 0 20px 60px #0008; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .card h3 { margin: 0 0 6px; font-size: 17px; }
-    .card p { margin: 0; color: var(--muted); font-size: 15px; }
-    h2 { margin-top: 48px; }
-    .fa { direction: rtl; text-align: right; font-family: Vazirmatn, Tahoma, system-ui, sans-serif; }
-    footer { margin-top: 56px; color: var(--muted); font-size: 14px; text-align: center; }
-    a { color: #8fb4ff; }
-  </style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Vazirmatn",Tahoma,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+  .logo{font-weight:800;letter-spacing:.5px;font-size:20px;color:var(--text);text-decoration:none}
+  .logo span{color:var(--accent)}
+  nav a{color:var(--muted);text-decoration:none;margin-inline-start:18px;font-size:15px}
+  nav a:hover{color:var(--text)}
+  .hero{padding:64px 0 40px;text-align:center;
+    background:radial-gradient(600px 300px at 50% 0%,rgba(129,140,248,.18),transparent 70%)}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.1;margin:0 0 14px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:18px;max-width:680px;margin:0 auto 10px}
+  .fa-lead{direction:rtl;color:var(--muted);font-size:17px;margin:0 auto 28px}
+  .protos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 34px}
+  .protos span{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
+  .dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:10px}
+  .dl a{display:block;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:18px;text-align:start;transition:border-color .15s,transform .15s}
+  .dl a:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .dl b{display:block;font-size:18px}
+  .dl small{color:var(--muted)}
+  .note{color:var(--muted);font-size:14px;margin-top:14px}
+  section{padding:48px 0;border-top:1px solid var(--line)}
+  h2{font-size:28px;margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin:0 0 8px;font-size:17px}
+  .card p,.card li{color:var(--muted);font-size:15px;margin:0}
+  .card ul{margin:0;padding-inline-start:18px}
+  .rtl{direction:rtl;text-align:right}
+  .rtl ul{padding-inline-start:20px}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:600}
+  details p{color:var(--muted);margin:10px 0 0}
+  footer{padding:30px 0 50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);text-align:center}
+  code{background:#1a1f2b;padding:2px 6px;border-radius:6px;font-size:14px}
+</style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Noise VPN</h1>
-    <p class="lead">Free, open-source VPN client for Windows, Android, macOS and iOS. VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2 and WireGuard on the Xray core.</p>
-    <div class="btns">
-      <a class="btn primary" href="https://github.com/MoriNoise/Noise-VPN/releases/latest">Download</a>
-      <a class="btn ghost" href="https://github.com/MoriNoise/Noise-VPN">Source on GitHub</a>
-    </div>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="./">Noise<span>VPN</span></a>
+    <nav>
+      <a href="#download">Download</a>
+      <a href="#features">Features</a>
+      <a href="#fa">فارسی</a>
+      <a href="https://github.com/MoriNoise/Noise-VPN">GitHub</a>
+    </nav>
   </header>
+</div>
 
-  <img class="shot" src="screenshots/home-en.png" alt="Noise VPN home screen on Windows" width="1264" height="710">
+<div class="hero">
+  <div class="wrap">
+    <h1><span class="grad">Noise VPN</span><br>Free V2Ray / Xray VPN client</h1>
+    <p class="lead">Free and open-source VPN client for Windows, Android, macOS and iOS. Import your configs or subscription, get real ping on every server, and connect in seconds.</p>
+    <p class="fa-lead">نویز وی‌پی‌ان: فیلترشکن رایگان و متن‌باز برای ویندوز، اندروید، مک و iOS</p>
+    <div class="protos">
+      <span>VLESS Reality</span><span>XHTTP</span><span>VMess</span><span>Trojan</span>
+      <span>Shadowsocks</span><span>Hysteria2</span><span>WireGuard</span><span>Xray core</span><span>sing-box TUN</span>
+    </div>
 
-  <h2>Features</h2>
-  <div class="grid">
-    <div class="card"><h3>Every popular protocol</h3><p>VLESS Reality, VMess, Trojan, Shadowsocks, Hysteria2, WireGuard. Share links, subscriptions, Xray / sing-box JSON, Clash YAML.</p></div>
-    <div class="card"><h3>VPN or proxy only</h3><p>TUN mode for every app, or a local SOCKS5 proxy, switched from the home screen.</p></div>
-    <div class="card"><h3>Gaming mode</h3><p>On Windows, send only Discord or chosen games through the VPN and keep the rest direct.</p></div>
-    <div class="card"><h3>Real ping</h3><p>Each server is tested through its own config, all at once. Fastest location picks the best one.</p></div>
-    <div class="card"><h3>QR codes</h3><p>Scan configs with the camera or from a picture, and show any config as a QR code.</p></div>
-    <div class="card"><h3>One-click updates</h3><p>The app finds new versions on GitHub and updates itself, keeping your settings.</p></div>
+    <div id="download" class="dl">
+      <a id="dl-win" href="https://github.com/MoriNoise/Noise-VPN/releases/latest">
+        <b>🪟 Windows</b><small>10 / 11 (x64) · setup.exe</small>
+      </a>
+      <a id="dl-android" href="https://github.com/MoriNoise/Noise-VPN/releases/latest">
+        <b>🤖 Android</b><small>6.0+ · .apk</small>
+      </a>
+      <a id="dl-mac" href="https://github.com/MoriNoise/Noise-VPN/releases/latest">
+        <b>🍎 macOS</b><small>13+ · Apple Silicon &amp; Intel · .pkg</small>
+      </a>
+      <a href="https://github.com/MoriNoise/Noise-VPN#ios-needs-a-mac-with-xcode-and-a-real-iphone">
+        <b>📱 iOS</b><small>15+ · build from source</small>
+      </a>
+    </div>
+    <p class="note" id="dl-version">Latest build on GitHub Releases</p>
   </div>
+</div>
 
-  <h2 class="fa">نویز وی‌پی‌ان — فیلترشکن رایگان و متن‌باز</h2>
-  <div class="fa">
-    <p>نویز وی‌پی‌ان یه فیلترشکن رایگان برای ویندوز، اندروید، مک و iOS هست که با هسته‌ی Xray کار می‌کنه و کانفیگ‌های V2Ray مثل VLESS و Reality، VMess، Trojan، Shadowsocks، Hysteria2 و WireGuard رو پشتیبانی می‌کنه.</p>
-    <p>لینک اشتراک (ساب) یا کانفیگ رو بچسبون یا QR رو اسکن کن، پینگ واقعی همه‌ی سرورها رو با هم بگیر، بین حالت VPN و فقط پروکسی جابه‌جا شو، و با حالت گیمینگ فقط دیسکورد یا بازی‌هات رو از VPN رد کن.</p>
-    <p><a href="https://github.com/MoriNoise/Noise-VPN/releases/latest">دانلود آخرین نسخه</a></p>
+<div class="wrap">
+  <section id="features">
+    <h2>Features</h2>
+    <div class="grid">
+      <div class="card"><h3>All major protocols</h3>
+        <p>VLESS (Reality, XHTTP, TCP, WS, gRPC), VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 and WireGuard on the Xray core.</p></div>
+      <div class="card"><h3>Easy import</h3>
+        <p>Share links, subscription URLs, WireGuard .conf, Xray JSON, sing-box JSON and Clash YAML. Paste or scan a QR code.</p></div>
+      <div class="card"><h3>Real ping</h3>
+        <p>Real latency through each server's own config, all servers at once. "Fastest location" picks the best one.</p></div>
+      <div class="card"><h3>VPN or proxy</h3>
+        <p>TUN mode for every app, or proxy only on local SOCKS5 <code>127.0.0.1:8142</code>, switched from the home screen.</p></div>
+      <div class="card"><h3>Gaming mode &amp; split tunnel</h3>
+        <p>On Windows, send only Discord or chosen games through the VPN. Per-app proxy on Android.</p></div>
+      <div class="card"><h3>Subscriptions</h3>
+        <p>Data usage and expiry, auto-update on the panel's schedule or your own.</p></div>
+      <div class="card"><h3>Routing &amp; privacy</h3>
+        <p>Bypass Iranian sites, block ads, bypass LAN, TLS fragment against SNI filtering, custom DNS (DoH, TCP).</p></div>
+      <div class="card"><h3>Auto update</h3>
+        <p>One-click update on Windows. Your settings and servers are kept.</p></div>
+    </div>
+  </section>
+
+  <section id="fa" class="rtl" lang="fa" dir="rtl">
+    <h2>نویز وی‌پی‌ان، فیلترشکن رایگان V2Ray</h2>
+    <div class="card">
+      <ul>
+        <li>پشتیبانی از VLESS و Reality، XHTTP، VMess، Trojan، Shadowsocks، Hysteria2 و WireGuard با هسته‌ی Xray</li>
+        <li>اشتراک (ساب) و کانفیگ: لینک رو بچسبون یا QR رو اسکن کن؛ حجم و تاریخ انقضا نشون داده می‌شه</li>
+        <li>پینگ واقعی همه‌ی سرورها با هم و انتخاب خودکار «سریع‌ترین لوکیشن»</li>
+        <li>حالت VPN یا فقط پروکسی، مستقیم از صفحه‌ی اصلی</li>
+        <li>حالت گیمینگ در ویندوز: فقط دیسکورد یا بازی‌های انتخابی از VPN رد بشن</li>
+        <li>عبور سایت‌های ایرانی، مسدود کردن تبلیغات، Fragment برای دور زدن فیلتر SNI</li>
+        <li>آپدیت خودکار با یک کلیک در ویندوز</li>
+      </ul>
+      <p style="margin-top:14px">دانلود: ویندوز فایل setup.exe، اندروید فایل apk و مک فایل pkg، از <a href="https://github.com/MoriNoise/Noise-VPN/releases/latest">صفحه‌ی Releases</a>.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details><summary>Is Noise VPN free?</summary>
+      <p>Yes. Noise VPN is free and open source. It is a client: bring your own server or subscription.</p></details>
+    <details><summary>Windows says "Windows protected your PC"</summary>
+      <p>The installer isn't code-signed yet. Click More info → Run anyway.</p></details>
+    <details><summary>VPN (TUN) mode needs administrator rights</summary>
+      <p>Press Restart as administrator in the app, or use Proxy only, which doesn't need it.</p></details>
+    <details class="rtl" dir="rtl"><summary>نویز وی‌پی‌ان رایگانه؟</summary>
+      <p>بله، رایگان و متن‌بازه. کانفیگ یا اشتراک V2Ray خودت رو واردش می‌کنی.</p></details>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    Noise VPN is open source · <a href="https://github.com/MoriNoise/Noise-VPN">github.com/MoriNoise/Noise-VPN</a><br>
+    Built on Xray-core, sing-box and flutter_vless.
   </div>
+</footer>
 
-  <img class="shot" src="screenshots/servers-fa.png" alt="نویز وی‌پی‌ان - لیست سرورها" width="1264" height="712">
-
-  <footer>
-    Noise VPN by <a href="https://github.com/MoriNoise">MoriNoise</a> · <a href="https://github.com/MoriNoise/Noise-VPN">GitHub</a>
-  </footer>
-</main>
+<script>
+  // Point download buttons straight at the newest release assets.
+  fetch("https://api.github.com/repos/MoriNoise/Noise-VPN/releases/latest")
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(rel => {
+      const pick = (re) => (rel.assets || []).find(a => re.test(a.name));
+      const map = { "dl-win": /\.exe$/i, "dl-android": /\.apk$/i, "dl-mac": /\.pkg$/i };
+      for (const id in map) {
+        const a = pick(map[id]);
+        if (a) document.getElementById(id).href = a.browser_download_url;
+      }
+      if (rel.name || rel.tag_name)
+        document.getElementById("dl-version").textContent = "Latest: " + (rel.name || rel.tag_name);
+    })
+    .catch(() => {});
+</script>
 </body>
 </html>
