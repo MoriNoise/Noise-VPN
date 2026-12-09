@@ -17,7 +17,13 @@ abstract final class WindowsTunConfig {
   /// 127.0.0.1:[port] with [user]/[pass]. Routing, DNS and outbounds stay as
   /// they are. Sniffing (route only) keeps domain rules such as "bypass
   /// Iranian sites" working.
-  static String xray(String config, {required int port, required String user, required String pass}) {
+  ///
+  /// [bindInterface] (macOS): every outbound's sockets are bound to that
+  /// network interface (Xray `sockopt.interface`), so Xray's own connections
+  /// to the servers never enter the TUN, even if sing-box can't tell which
+  /// process opened them.
+  static String xray(String config,
+      {required int port, required String user, required String pass, String? bindInterface}) {
     final json = jsonDecode(config) as Map<String, dynamic>;
     json['inbounds'] = [
       {
@@ -40,6 +46,14 @@ abstract final class WindowsTunConfig {
         },
       },
     ];
+    if (bindInterface != null && json['outbounds'] is List) {
+      for (final o in json['outbounds'] as List) {
+        if (o is! Map || o['protocol'] == 'blackhole' || o['protocol'] == 'dns') continue;
+        final stream = o['streamSettings'] is Map ? o['streamSettings'] as Map : (o['streamSettings'] = <String, dynamic>{});
+        final sockopt = stream['sockopt'] is Map ? stream['sockopt'] as Map : (stream['sockopt'] = <String, dynamic>{});
+        sockopt['interface'] = bindInterface;
+      }
+    }
     // An API/stats block may point at inbounds that no longer exist.
     json.remove('api');
     json.remove('stats');
@@ -114,7 +128,16 @@ abstract final class WindowsTunConfig {
     return {'type': 'tcp', 'tag': 'remote', 'server': host, 'server_port': port, 'detour': 'proxy'};
   }
 
-  /// sing-box config: Wintun TUN in, Xray's local SOCKS out.
+  /// sing-box config: TUN in (Wintun on Windows, utun on macOS), Xray's
+  /// local SOCKS out.
+  ///
+  /// macOS differences: [interfaceName] is null (the system names utun
+  /// devices itself), [excludeBypassRoutes] is false so LAN traffic still
+  /// enters the TUN and DNS to the router can be hijacked (the LAN subnets
+  /// then go out through the `direct` rule), and [localDns] is the DNS server
+  /// the system used before connecting. While connected the system resolver
+  /// points at the TUN, so asking it for the proxy servers' own names would
+  /// loop back into sing-box.
   ///
   /// [splitMode] with [splitApps] picks programs by executable:
   ///  * [SplitMode.only]: those programs use the proxy, everything else goes
@@ -136,18 +159,25 @@ abstract final class WindowsTunConfig {
     String? dnsServer,
     SplitMode splitMode = SplitMode.off,
     List<String> splitApps = const [],
+    String? interfaceName = 'Noise VPN',
+    bool excludeBypassRoutes = true,
+    String? localDns,
+    String logLevel = 'warn',
   }) {
     final split = splitApps.isEmpty ? SplitMode.off : splitMode;
     final only = split == SplitMode.only;
     final appRules = [for (final a in splitApps) SplitTunnel.processRegex(a)];
     final appDomains = only ? SplitTunnel.domainsFor(splitApps) : const <String>[];
     final config = {
-      'log': {'level': 'warn', 'timestamp': true},
+      'log': {'level': logLevel, 'timestamp': true},
       'dns': {
         'servers': [
           _dnsServer(dnsServer),
           // The proxy servers' own names: the system resolver, outside the tunnel.
-          {'type': 'local', 'tag': 'local'},
+          if (localDns == null)
+            {'type': 'local', 'tag': 'local'}
+          else
+            {'type': 'udp', 'tag': 'local', 'server': localDns, 'server_port': 53},
         ],
         'rules': [
           if (serverHosts.isNotEmpty) {'domain': serverHosts, 'server': 'local'},
@@ -162,13 +192,13 @@ abstract final class WindowsTunConfig {
         {
           'type': 'tun',
           'tag': 'tun-in',
-          'interface_name': 'Noise VPN',
+          if (interfaceName != null) 'interface_name': interfaceName,
           'address': ['172.19.0.1/30', 'fdfe:dcba:9876::1/126'],
           'mtu': 9000,
           'auto_route': true,
           'strict_route': true,
           'stack': 'mixed',
-          if (bypassSubnets.isNotEmpty) 'route_exclude_address': bypassSubnets,
+          if (excludeBypassRoutes && bypassSubnets.isNotEmpty) 'route_exclude_address': bypassSubnets,
         },
       ],
       'outbounds': [

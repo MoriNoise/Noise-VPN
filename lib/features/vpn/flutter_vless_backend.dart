@@ -13,8 +13,15 @@ import 'windows_tun.dart';
 
 bool get _iOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+bool get _mac => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
 
 /// flutter_vless 1.1.7 (Xray core) on Android, iOS, macOS and Windows.
+///
+/// VPN mode on Windows (unless Strict mode is on) and on macOS uses the
+/// sing-box + Xray TUN engine instead. flutter_vless's macOS VPN mode needs a
+/// Packet Tunnel extension signed with a paid Apple Developer team; without
+/// it saving the VPN profile fails and every connect ends in "permission
+/// denied".
 class FlutterVlessBackend implements VpnBackend {
   FlutterVlessBackend() {
     _vless = FlutterVless(onStatusChanged: _onStatus);
@@ -29,8 +36,8 @@ class FlutterVlessBackend implements VpnBackend {
     }
   }
 
-  /// Windows only: the sing-box + Xray TUN engine (null elsewhere or when
-  /// its files are missing).
+  /// Windows and macOS: the sing-box + Xray TUN engine (null elsewhere or
+  /// when its files are missing).
   final WindowsTunEngine? _fast = WindowsTunEngine.create();
 
   /// The running session belongs to [_fast], not flutter_vless.
@@ -103,7 +110,14 @@ class FlutterVlessBackend implements VpnBackend {
   }
 
   @override
-  Future<void> ensureInitialized() => _init ??= _initialize();
+  Future<void> ensureInitialized() {
+    final init = _init ??= _initialize();
+    // macOS VPN mode doesn't use flutter_vless; only ping and proxy mode do.
+    if (_mac && _fast != null) {
+      return init.catchError((Object e) => debugPrint('flutter_vless init failed (macOS TUN unaffected): $e'));
+    }
+    return init;
+  }
 
   Future<void> _initWith(VlessOptions options) async {
     final vless = FlutterVless(onStatusChanged: _onStatus, options: options);
@@ -149,7 +163,12 @@ class FlutterVlessBackend implements VpnBackend {
   }
 
   @override
-  Future<bool> requestPermission() => _vless.requestPermission();
+  Future<bool> requestPermission() async {
+    // macOS: the TUN engine asks for the administrator password itself when
+    // it starts; flutter_vless would try to save a Network Extension profile.
+    if (_mac && _fast != null) return true;
+    return _vless.requestPermission();
+  }
 
   /// flutter_vless error codes → app errors. Native messages are never shown.
   static VpnEngineException _map(PlatformException e) {
@@ -173,7 +192,7 @@ class FlutterVlessBackend implements VpnBackend {
     VpnStartOptions options = const VpnStartOptions(),
   }) async {
     final fast = _fast;
-    if (fast != null && !options.proxyOnly && options.windowsFastTun) {
+    if (fast != null && !options.proxyOnly && (options.windowsFastTun || _mac)) {
       if (_vlessUsed) {
         try {
           await _vless.stopVless();
@@ -249,7 +268,9 @@ class FlutterVlessBackend implements VpnBackend {
   @override
   Future<void> stop() async {
     final fast = _fast;
-    if (_fastActive && fast != null) {
+    // isActive too: a session that runs must be stopped even if a stray
+    // status event cleared _fastActive.
+    if (fast != null && (_fastActive || fast.isActive)) {
       await fast.stop();
       _fastActive = false;
       return;
@@ -265,7 +286,7 @@ class FlutterVlessBackend implements VpnBackend {
 
   @override
   Future<bool?> isSessionAlive() async {
-    if (_fastActive) return _fast?.isActive ?? false;
+    if (_fastActive || (_fast?.isActive ?? false)) return _fast?.isActive ?? false;
     if (!_android) return null;
     try {
       return await _native.invokeMethod<bool>('vpnServiceRunning');
@@ -361,7 +382,7 @@ class FlutterVlessBackend implements VpnBackend {
     } catch (_) {}
     final fast = _fast?.log ?? '';
     if (fast.isEmpty) return native;
-    return '== Fast TUN (sing-box + Xray) ==\n$fast${native.isEmpty ? '' : '\n\n== flutter_vless ==\n$native'}';
+    return '== TUN (sing-box + Xray) ==\n$fast${native.isEmpty ? '' : '\n\n== flutter_vless ==\n$native'}';
   }
 
   @override

@@ -119,6 +119,10 @@ enum VpnEngineError {
 
   /// iOS/macOS Keychain sharing between the app and the tunnel isn't set up.
   keychain,
+
+  /// The user declined the system prompt the tunnel needs (macOS
+  /// administrator password).
+  permissionDenied,
   other,
 }
 

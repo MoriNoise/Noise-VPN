@@ -35,7 +35,7 @@ Get the newest build from **[Releases → Latest](https://github.com/MoriNoise/N
 | --- | --- | --- |
 | 🪟 **Windows 10 / 11** (x64) | `noise_vpn_windows_setup_<build>.exe` | One installer for install and update. VPN (TUN) mode needs administrator rights; the app asks for them. |
 | 🤖 **Android 6.0+** | `noise_vpn_android_build_<build>.apk` | Allow "install unknown apps" for your browser or file manager. |
-| 🍎 **macOS 13+** (Apple Silicon & Intel) | `noise_vpn_mac_installer_<build>.pkg` | If macOS blocks it: System Settings → Privacy & Security → **Open Anyway**. |
+| 🍎 **macOS 13+** (Apple Silicon & Intel) | `noise_vpn_mac_installer_<build>.pkg` | If macOS blocks it: System Settings → Privacy & Security → **Open Anyway**. VPN (TUN) mode asks for your Mac password on connect. |
 | 📱 **iOS 15+** | — | Build from source with Xcode (see below). |
 
 The app checks GitHub for new builds by itself. On Windows it downloads, verifies and installs the update in one click, then opens again; your settings and servers are kept.
@@ -134,14 +134,41 @@ Without the key, release builds are signed with the debug key.
 
 ```bash
 flutter pub get
-dart run flutter_vless:setup_macos_vpn \
-  --bundle-id com.noise.vpn.noisevpn \
-  --group-id group.com.noise.vpn.noisevpn \
-  --team-id YOUR_TEAM_ID
-open macos/Runner.xcworkspace
+flutter run -d macos
 ```
 
-In Xcode, select your Team on both `Runner` and `XrayTunnel`, then `flutter run -d macos`.
+No Apple Developer account is needed. VPN (TUN) mode doesn't use a Network
+Extension: like on Windows, Xray runs the server config behind a private local
+SOCKS port (bound to the real network interface) and sing-box owns the `utun`
+device, routes and DNS. sing-box needs root, so the first connect installs a
+small helper with one administrator prompt:
+
+- `/Library/PrivilegedHelperTools/noisevpn/` — `sing-box` and `noise-tun.sh`, root-owned
+- `/etc/sudoers.d/noisevpn` — lets your user run that one script with `sudo -n`
+
+After that, connecting and disconnecting never ask for a password (again only
+when an update changes the helper). The helper points the system DNS at the
+tunnel and restores it when you disconnect, quit, or the app crashes. To remove
+it: `sudo rm -rf /Library/PrivilegedHelperTools/noisevpn /etc/sudoers.d/noisevpn`.
+
+The runtime lives in `macos/xray/` (like `windows/xray/`), one file per
+architecture: `xray-arm64`, `xray-x86_64`, `sing-box-arm64`, `sing-box-x86_64`,
+`geoip.dat`, `geosite.dat` (a universal sing-box is over GitHub's 100 MB file
+limit). The Runner build phase **Bundle VPN runtime** runs
+`macos/xray/bundle_runtime.sh`, which merges them into universal binaries with
+`lipo` and copies them into the app. `macos/xray/fetch_runtime.sh --force`
+downloads them again (SHA-256 pinned). The helper is installed from a copy outside
+the app bundle, so it also works for a debug build in ~/Documents (which macOS
+hides from root shells).
+
+| In `noisevpn.app/Contents` | Source |
+| --- | --- |
+| `MacOS/xray`, `Resources/xray/geoip.dat`, `geosite.dat` | Xray-core v26.11.9 official release |
+| `MacOS/sing-box` | sing-box 1.14.4 official release |
+| `Resources/xray/noise-tun.sh` | this repo |
+
+The app is not sandboxed (a sandboxed app can't start these processes).
+Proxy mode still uses flutter_vless.
 
 ### iOS (needs a Mac with Xcode and a real iPhone)
 

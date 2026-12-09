@@ -68,6 +68,7 @@ abstract class S {
   String unsupportedPlatform(String platform);
   String notAvailableOn(String platform);
   String get errPermission;
+  String get errMacAdmin;
   String get errConnect;
   String get errTimeout;
   String get errNeedsAdmin;
@@ -394,6 +395,7 @@ class _En extends S {
   @override String unsupportedPlatform(String platform) => "flutter_vless has no VPN engine for $platform, so connecting is off here. The server list is live, and ping works if the xray binary is next to the app or on PATH.";
   @override String notAvailableOn(String platform) => 'Not available on $platform';
   @override String get errPermission => 'VPN permission was not granted. Allow it to connect.';
+  @override String get errMacAdmin => 'VPN mode on macOS needs your Mac password to create the tunnel. Connect again and enter it, or use Proxy mode.';
   @override String get errConnect => "Couldn't start the connection. Try another location.";
   @override String get errTimeout => "The server didn't answer in time. Try another location or check your internet.";
   @override String get errNeedsAdmin => 'VPN (TUN) mode on Windows needs administrator rights.';
@@ -719,6 +721,7 @@ class _Fa extends S {
   @override String unsupportedPlatform(String platform) => rtl('flutter_vless برای $platform موتور VPN نداره، پس اتصال اینجا خاموشه. لیست سرورها واقعیه و اگه فایل xray کنار اپ یا توی PATH باشه، پینگ هم کار می‌کنه.');
   @override String notAvailableOn(String platform) => rtl('روی $platform در دسترس نیست');
   @override String get errPermission => rtl('اجازه‌ی VPN داده نشد. برای اتصال اجازه بده.');
+  @override String get errMacAdmin => rtl('حالت VPN روی مک برای ساختن تونل رمز عبور مک رو می‌خواد. دوباره وصل شو و رمز رو وارد کن، یا از حالت Proxy استفاده کن.');
   @override String get errConnect => rtl('اتصال برقرار نشد. یه لوکیشن دیگه رو امتحان کن.');
   @override String get errTimeout => rtl('سرور به‌موقع جواب نداد. یه لوکیشن دیگه رو امتحان کن یا اینترنتت رو چک کن.');
   @override String get errNeedsAdmin => rtl('حالت VPN (TUN) روی ویندوز دسترسی ادمین می‌خواد.');

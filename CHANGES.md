@@ -94,3 +94,50 @@ files would stay behind.
   a double green shockwave, a particle burst, a pop and (phones) a short vibration.
   Skipped when the system asks for reduced motion.
 - `lib/core/l10n/strings.dart`: panel text (EN + FA).
+
+## macOS VPN (TUN) without a Network Extension
+flutter_vless's macOS VPN mode needs a Packet Tunnel extension signed with a
+paid Apple Developer team. The project had none, so saving the VPN profile
+failed and every connect ended in "VPN permission was not granted".
+- New `lib/features/vpn/mac_tun_io.dart`: the sing-box + Xray TUN engine on
+  macOS. Xray runs as the user; sing-box runs as root through the macOS
+  administrator prompt (once per connect, never to disconnect).
+- New `macos/xray/noise-tun.sh` (root runner: sing-box, system DNS → tunnel,
+  everything restored on disconnect / app exit / crash / TERM),
+  `fetch_runtime.sh` (pinned downloads, universal binaries),
+  `bundle_runtime.sh` (copies them into the app).
+- `macos/Runner.xcodeproj/project.pbxproj`: Runner build phase "Bundle VPN runtime".
+- `macos/Runner/*.entitlements`: App Sandbox off.
+- `windows_tun_config.dart`: options for macOS (no interface name, LAN through
+  direct rules so router DNS is still hijacked, real DNS for server names).
+- `windows_tun_io.dart`, `windows_tun.dart`, `flutter_vless_backend.dart`:
+  macOS VPN mode uses the new engine; no Network Extension permission check.
+- `vpn_backend.dart`, `vpn_controller.dart`, `home_screen.dart`, `strings.dart`:
+  a cancelled password prompt shows its own message; geo data on macOS TUN.
+- `batch_ping_io.dart`: batch ping with Xray on macOS too.
+- `.github/workflows/build-macos.yml`: fetches the runtime, checks it's in the
+  app; the pkg preinstall lets the runner restore DNS before replacing the app.
+- `.gitignore`: downloaded runtime files.
+
+## macOS: fix "sing-box did not start"
+- The root runner was started straight from the app bundle. A debug build sits
+  in ~/Documents, which macOS privacy protection hides from the root shell, so
+  the runner never ran. sing-box and `noise-tun.sh` are now copied to
+  `~/Library/Application Support/NoiseVPN/runtime`, installed (as root) into
+  `/Library/Application Support/NoiseVPN` and run from there.
+- The runner's own output goes to `.../NoiseVPN/tun/runner.log`; on a failed
+  connect it and `sing-box.log` are printed to the console and Diagnostics.
+- No more unhandled `SocketException` from the port probe (macOS and Windows).
+- `macos/xray/` now keeps the runtime in the repo like `windows/xray/`, one file
+  per architecture; the build phase merges them with `lipo`.
+
+## macOS: password once, Xray bound to the real interface, probe
+- `noise-tun.sh` is now a root helper installed once (one password) into
+  `/Library/PrivilegedHelperTools/noisevpn` with `/etc/sudoers.d/noisevpn`;
+  the app runs it with `sudo -n`. Its paths are fixed, the config is copied in
+  and checked (no options that make sing-box write files as root).
+- Fixed "can't detach from console": nohup is no longer used.
+- Xray's outbounds are bound to the default interface (`sockopt.interface`),
+  so its connections to the servers can't loop into the TUN.
+- sing-box logs at info level on macOS; after connecting the app checks that
+  traffic really flows and prints routes, DNS and the sing-box log if not.

@@ -51,6 +51,7 @@ VpnFailure _failureFor(VpnEngineError e) => switch (e) {
       VpnEngineError.alwaysOnRequired => VpnFailure.alwaysOnRequired,
       VpnEngineError.alwaysOnManaged => VpnFailure.alwaysOnManaged,
       VpnEngineError.keychain => VpnFailure.keychain,
+      VpnEngineError.permissionDenied => VpnFailure.permissionDenied,
       VpnEngineError.cancelled || VpnEngineError.other => VpnFailure.startFailed,
     };
 
@@ -494,8 +495,11 @@ class VpnController extends Notifier<VpnState> {
     final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final iOS = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
     final windows = !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
-    // geoip.dat / geosite.dat ship with the Android and Windows runtimes only.
-    final geoData = android || windows;
+    final macOS = !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+    // geoip.dat / geosite.dat ship with the Android and Windows runtimes, and
+    // with the macOS sing-box + Xray TUN engine (not flutter_vless's macOS
+    // proxy mode).
+    final geoData = android || windows || (macOS && !settings.proxyOnly);
     var blocked = <String>[];
     if (android && !settings.proxyOnly && settings.selectedApps.isNotEmpty) {
       switch (settings.perAppMode) {

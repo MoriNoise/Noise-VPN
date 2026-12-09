@@ -2,9 +2,12 @@ import 'split_tunnel.dart';
 import 'vpn_backend.dart';
 import 'windows_tun_stub.dart' if (dart.library.io) 'windows_tun_io.dart' as impl;
 
-/// The fast Windows TUN engine: Xray + sing-box run from the app's own
-/// `xray\` folder (fixed paths, so antivirus scans them once), sing-box owns
-/// the Wintun adapter. Null where it can't run (not Windows, files missing).
+/// The desktop sing-box + Xray TUN engine.
+///  * Windows: run from the app's own `xray\` folder (fixed paths, so
+///    antivirus scans them once), sing-box owns the Wintun adapter.
+///  * macOS: see `mac_tun_io.dart` (no Network Extension needed; sing-box
+///    runs as root after the administrator prompt).
+/// Null where it can't run (other platforms, files missing).
 abstract interface class WindowsTunEngine {
   static WindowsTunEngine? create() => impl.createWindowsTunEngine();
 

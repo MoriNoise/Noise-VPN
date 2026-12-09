@@ -21,8 +21,9 @@ BatchPinger createPlatformBatchPinger() => XrayBatchPinger();
 /// The Xray binary is the one flutter_vless already ships:
 ///   * Android: `libxray.so` in the app's native library dir,
 ///   * Windows: `xray\xray.exe` next to the app (same as flutter_vless),
+///   * macOS: `Contents/MacOS/xray` (the TUN engine's copy),
 ///   * Linux: `xray` next to the app, in `xray/`, or on PATH.
-/// iOS and macOS can't start child processes from a sandboxed app.
+/// iOS can't start child processes.
 class XrayBatchPinger implements BatchPinger {
   static const _channel = MethodChannel('noisevpn/native');
   static const _probeHost = 'www.gstatic.com';
@@ -35,7 +36,7 @@ class XrayBatchPinger implements BatchPinger {
   Future<String?> _locate() async {
     if (_looked) return _binary;
     _looked = true;
-    if (Platform.isIOS || Platform.isMacOS) return null;
+    if (Platform.isIOS) return null;
 
     final candidates = <String>[];
     try {

@@ -1,0 +1,512 @@
+name: Build Multi-Platform
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    # Docs, README and the website don't change the app: no new release.
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+
+permissions:
+  contents: write
+
+env:
+  # Must match the Flutter you build with locally (pubspec.lock is made with it).
+  FLUTTER_VERSION: 3.44.5
+  MACOS_DEPLOYMENT_TARGET: "13.0"
+
+jobs:
+  build_macos:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache Flutter SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            /opt/hostedtoolcache/flutter
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ runner.os }}
+          restore-keys: |
+            flutter-${{ env.FLUTTER_VERSION }}-${{ runner.os }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
+
+      - name: Read app version
+        id: ver
+        run: |
+          NAME=$(grep -E '^version:' pubspec.yaml | head -1 | sed -E 's/^version:[[:space:]]*//; s/[+-].*//' | tr -d '\r ')
+          [ -z "$NAME" ] && NAME="1.0.0"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "App version: $NAME (build ${{ github.run_number }})"
+
+      - name: Clean stale build output
+        run: |
+          rm -rf build
+          flutter clean
+
+      - name: Disable macOS signing
+        run: |
+          PBXPROJ="macos/Runner.xcodeproj/project.pbxproj"
+          sed -i '' 's/DEVELOPMENT_TEAM = [A-Z0-9]*;//g' "$PBXPROJ"
+          sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' "$PBXPROJ"
+          sed -i '' 's/CODE_SIGN_IDENTITY = "Apple Development";/CODE_SIGN_IDENTITY = "-";/g' "$PBXPROJ"
+          sed -i '' 's/CODE_SIGN_IDENTITY = "Apple Distribution";/CODE_SIGN_IDENTITY = "-";/g' "$PBXPROJ"
+          sed -i '' 's/"CODE_SIGN_IDENTITY\[sdk=macosx\*\]" = "Apple Development";/"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";/g' "$PBXPROJ"
+          sed -i '' '/buildSettings = {/a\
+          CODE_SIGNING_REQUIRED = NO;\
+          CODE_SIGNING_ALLOWED = NO;\
+          CODE_SIGN_ENTITLEMENTS = "";\
+          ' "$PBXPROJ"
+
+      - name: Force macOS deployment target
+        run: |
+          PODFILE="macos/Podfile"
+          PBXPROJ="macos/Runner.xcodeproj/project.pbxproj"
+          TARGET="$MACOS_DEPLOYMENT_TARGET"
+
+          if [ ! -f "$PODFILE" ]; then
+            echo "::error::macos/Podfile is missing from the repo. Commit it, otherwise Flutter creates a default one with macOS 10.15."
+            exit 1
+          fi
+
+          # Podfile platform line
+          sed -i '' "s/^[# ]*platform :osx, '.*'/platform :osx, '$TARGET'/" "$PODFILE"
+          # Pods post_install override (if present)
+          sed -i '' "s/config.build_settings\['MACOSX_DEPLOYMENT_TARGET'\] = '.*'/config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '$TARGET'/" "$PODFILE"
+          # Xcode project
+          sed -i '' "s/MACOSX_DEPLOYMENT_TARGET = [0-9.]*;/MACOSX_DEPLOYMENT_TARGET = $TARGET;/g" "$PBXPROJ"
+
+          # Start pods from scratch
+          rm -f macos/Podfile.lock
+          rm -rf macos/Pods
+
+          echo "===== Podfile ====="
+          grep -n "platform :osx\|MACOSX_DEPLOYMENT_TARGET" "$PODFILE"
+          echo "===== Xcode project ====="
+          grep -n "MACOSX_DEPLOYMENT_TARGET" "$PBXPROJ"
+
+          if ! grep -q "^platform :osx, '$TARGET'" "$PODFILE"; then
+            echo "::error::Podfile platform is not $TARGET"
+            exit 1
+          fi
+          if grep "MACOSX_DEPLOYMENT_TARGET = " "$PBXPROJ" | grep -vq "= $TARGET;"; then
+            echo "::error::Some MACOSX_DEPLOYMENT_TARGET values in project.pbxproj are not $TARGET"
+            exit 1
+          fi
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      # VPN (TUN) mode on macOS runs Xray + sing-box (no Network Extension,
+      # so no paid Apple Developer account). The Runner build phase
+      # "Bundle VPN runtime" copies them into the app; every file is pinned
+      # by SHA-256 in fetch_runtime.sh.
+      - name: Fetch macOS VPN runtime (Xray + sing-box)
+        run: bash macos/xray/fetch_runtime.sh
+
+      - name: Build macOS
+        run: |
+          flutter build macos --release \
+            --build-name=${{ steps.ver.outputs.name }} \
+            --build-number=${{ github.run_number }} \
+            --dart-define=APP_BUILD=${{ github.run_number }}
+
+      - name: Check the VPN runtime is in the app
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          for f in Contents/MacOS/xray Contents/MacOS/sing-box \
+                   Contents/Resources/xray/geoip.dat Contents/Resources/xray/geosite.dat \
+                   Contents/Resources/xray/noise-tun.sh; do
+            [ -f "$APP_PATH/$f" ] || { echo "::error::$f missing from the app"; exit 1; }
+          done
+          lipo -info "$APP_PATH/Contents/MacOS/xray" "$APP_PATH/Contents/MacOS/sing-box"
+
+      - name: Build macOS installer (.pkg)
+        env:
+          VERSION: ${{ steps.ver.outputs.name }}.${{ github.run_number }}
+          OUT: noise_vpn_mac_installer_${{ github.run_number }}.pkg
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          [ -n "$APP_PATH" ] || { echo "::error::No .app found"; exit 1; }
+          APP_NAME=$(basename "$APP_PATH")
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP_PATH/Contents/Info.plist")
+          echo "App: $APP_NAME  ($BUNDLE_ID)  version $VERSION"
+
+          # Ad-hoc sign the whole bundle. Without this, an unsigned app reads as
+          # "damaged" on Apple Silicon. No entitlements: the app isn't
+          # sandboxed (the VPN engine starts Xray and sing-box).
+          codesign --force --deep --sign - "$APP_PATH"
+          codesign --verify --deep --strict "$APP_PATH"
+
+          rm -rf pkg && mkdir -p pkg/root pkg/scripts
+          ditto "$APP_PATH" "pkg/root/$APP_NAME"
+
+          # preinstall: quit the running app + its VPN core, remove the old copy
+          # so the update is a clean replace (no leftover files from old versions).
+          cat > pkg/scripts/preinstall <<EOF
+          #!/bin/bash
+          # The VPN runner (root) restores the system DNS when it gets TERM:
+          # give it time before anything is killed hard.
+          pkill -TERM -f "/Applications/$APP_NAME/Contents/Resources/xray/noise-tun.sh" 2>/dev/null && sleep 4
+          pkill -f "/Applications/$APP_NAME/Contents/" 2>/dev/null || true
+          sleep 1
+          pkill -9 -f "/Applications/$APP_NAME/Contents/" 2>/dev/null || true
+          rm -rf "/Applications/$APP_NAME"
+          exit 0
+          EOF
+
+          cat > pkg/scripts/postinstall <<EOF
+          #!/bin/bash
+          xattr -dr com.apple.quarantine "/Applications/$APP_NAME" 2>/dev/null || true
+          exit 0
+          EOF
+          chmod +x pkg/scripts/preinstall pkg/scripts/postinstall
+
+          # Always install into /Applications. Without this, macOS "relocates" the
+          # update to wherever it finds another copy of the app with the same ID.
+          pkgbuild --analyze --root pkg/root pkg/component.plist
+          plutil -replace 0.BundleIsRelocatable -bool NO pkg/component.plist
+          plutil -replace 0.BundleOverwriteAction -string upgrade pkg/component.plist
+
+          pkgbuild \
+            --root pkg/root \
+            --component-plist pkg/component.plist \
+            --scripts pkg/scripts \
+            --identifier "$BUNDLE_ID.pkg" \
+            --version "$VERSION" \
+            --install-location /Applications \
+            pkg/app.pkg
+
+          # Wrap it in a product archive with a title, min macOS and native arm64
+          # support (otherwise Apple Silicon Macs get asked to install Rosetta).
+          productbuild --synthesize --package pkg/app.pkg pkg/distribution.xml
+          perl -0pi -e 's|(<installer-gui-script[^>]*>)|$1\n    <title>Noise VPN</title>\n    <allowed-os-versions><os-version min="'"$MACOS_DEPLOYMENT_TARGET"'"/></allowed-os-versions>|' pkg/distribution.xml
+          grep -q hostArchitectures pkg/distribution.xml || \
+            perl -pi -e 's|<options |<options hostArchitectures="x86_64,arm64" |' pkg/distribution.xml
+          cat pkg/distribution.xml
+
+          productbuild \
+            --distribution pkg/distribution.xml \
+            --package-path pkg \
+            "$GITHUB_WORKSPACE/$OUT"
+
+          pkgutil --check-signature "$GITHUB_WORKSPACE/$OUT" || true
+          ls -lh "$GITHUB_WORKSPACE/$OUT"
+
+      # The release is published once, with every file, by the publish job
+      # (releases are immutable: nothing can be added after publishing).
+      - name: Keep the macos build for the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: noise_vpn_mac_installer_${{ github.run_number }}.pkg
+          if-no-files-found: error
+          retention-days: 3
+
+  build_windows:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache Flutter SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~\AppData\Local\Pub\Cache
+            C:\hostedtoolcache\windows\flutter
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ runner.os }}
+          restore-keys: |
+            flutter-${{ env.FLUTTER_VERSION }}-${{ runner.os }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Read app version
+        id: ver
+        shell: bash
+        run: |
+          NAME=$(grep -E '^version:' pubspec.yaml | head -1 | sed -E 's/^version:[[:space:]]*//; s/[+-].*//' | tr -d '\r ')
+          [ -z "$NAME" ] && NAME="1.0.0"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "App version: $NAME (build ${{ github.run_number }})"
+
+      - name: Clean stale build output
+        shell: pwsh
+        run: |
+          if (Test-Path build) { Remove-Item -Recurse -Force build }
+          if (Test-Path windows\flutter\ephemeral) { Remove-Item -Recurse -Force windows\flutter\ephemeral }
+          flutter clean
+
+      - name: Verify toolchain
+        run: flutter doctor -v
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      # flutter_vless doesn't download or copy its Windows runtime; the app
+      # needs xray\xray.exe, tun2socks.exe, wintun.dll and the geo data next
+      # to noisevpn.exe. windows/CMakeLists.txt copies windows/xray into the
+      # build and fails the build if a file is missing. Every file is pinned
+      # by SHA-256.
+      - name: Fetch flutter_vless Windows runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $dir = "windows\xray"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+
+          function Get-Verified($url, $out, $sha) {
+            Invoke-WebRequest $url -OutFile $out
+            $h = (Get-FileHash $out -Algorithm SHA256).Hash.ToLower()
+            if ($h -ne $sha) { throw "SHA-256 mismatch for ${out}: $h" }
+          }
+
+          # Xray core + geoip/geosite (managed 26.10.31-r2)
+          $zip = "$env:RUNNER_TEMP\xray-managed.zip"
+          Get-Verified "https://github.com/XIIIFOX/flutter_vless/releases/download/xray-windows-v26.10.31-r2/Xray-windows-managed-64.zip" `
+            $zip "dfdf80c45268719d047cb14560fca11b6815b98961916c9b5dc68ad2a547f824"
+          Expand-Archive $zip -DestinationPath $dir -Force
+          $h = (Get-FileHash "$dir\xray.exe" -Algorithm SHA256).Hash.ToLower()
+          if ($h -ne "78268f751286f3e02f460dffbb2d7be6be8d2d870f3879a1d872c1eeb086d030") { throw "xray.exe SHA-256 mismatch: $h" }
+
+          # TUN helper + Wintun, from a pinned flutter_vless commit
+          $base = "https://raw.githubusercontent.com/XIIIFOX/flutter_vless/6530f1ed25e1b0aede03d588897f67289ef4f910/example/windows/xray"
+          Get-Verified "$base/tun2socks.exe" "$dir\tun2socks.exe" "a1f8ac84852ed9a9c7a50949cd0290b6f1594e118bf053416b9b55b7cd7ae414"
+          Get-Verified "$base/wintun.dll"    "$dir\wintun.dll"    "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce"
+
+          # sing-box (fast TUN engine), official release, pinned
+          $sb = "$env:RUNNER_TEMP\sing-box.zip"
+          Get-Verified "https://github.com/SagerNet/sing-box/releases/download/v1.14.4/sing-box-1.14.4-windows-amd64.zip" `
+            $sb "99185d75d314a07dbba4a130c8ad986cbeb629a07927975636b341ca61f991df"
+          Expand-Archive $sb -DestinationPath "$env:RUNNER_TEMP\sb" -Force
+          Copy-Item "$env:RUNNER_TEMP\sb\sing-box-1.14.4-windows-amd64\sing-box.exe" $dir -Force
+          Copy-Item "$env:RUNNER_TEMP\sb\sing-box-1.14.4-windows-amd64\LICENSE" "$dir\LICENSE.sing-box" -Force
+          $h = (Get-FileHash "$dir\sing-box.exe" -Algorithm SHA256).Hash.ToLower()
+          if ($h -ne "8f30682ee198855440d2a7fe070d5d3653793b2d01bb8c85eea88f93bbe7c8b9") { throw "sing-box.exe SHA-256 mismatch: $h" }
+
+          Get-ChildItem $dir
+
+      - name: Build Windows
+        run: flutter build windows --release --build-name=${{ steps.ver.outputs.name }} --build-number=${{ github.run_number }} --dart-define=APP_BUILD=${{ github.run_number }}
+
+      - name: Bundle VC++ runtime next to the exe
+        shell: pwsh
+        run: |
+          # Flutter apps need these; a fresh Windows PC may not have them.
+          $dst = "build\windows\x64\runner\Release"
+          foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            Copy-Item "$env:WINDIR\System32\$dll" $dst -Force
+          }
+          Get-ChildItem $dst
+          # The VPN engine must ship inside the installer.
+          foreach ($f in "xray.exe", "tun2socks.exe", "wintun.dll", "geoip.dat", "geosite.dat", "sing-box.exe") {
+            if (-not (Test-Path "$dst\xray\$f")) { throw "xray\$f missing from the build output" }
+          }
+
+      - name: Build Windows installer (setup.exe)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc `
+            "/DAppVersion=${{ steps.ver.outputs.name }}" `
+            "/DAppBuild=${{ github.run_number }}" `
+            "/DBuildDir=${{ github.workspace }}\build\windows\x64\runner\Release" `
+            "/DOutputDir=${{ github.workspace }}" `
+            "/DOutputName=noise_vpn_windows_setup_${{ github.run_number }}" `
+            "windows\installer\noisevpn.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item "${{ github.workspace }}\noise_vpn_windows_setup_${{ github.run_number }}.exe"
+
+      # The release is published once, with every file, by the publish job
+      # (releases are immutable: nothing can be added after publishing).
+      - name: Keep the windows build for the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: noise_vpn_windows_setup_${{ github.run_number }}.exe
+          if-no-files-found: error
+          retention-days: 3
+
+  build_android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
+
+      - name: Clean stale build output
+        run: |
+          rm -rf build
+          flutter clean
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      # One fixed release key from GitHub Secrets, so each APK installs over
+      # the previous one (made once with android/make-release-key.ps1).
+      # Without the secrets the build still works, signed with a throwaway
+      # debug key, and says so.
+      - name: Set up release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD are not set. The APK is signed with a throwaway debug key and will not install over earlier builds. Run android/make-release-key.ps1 once to fix this."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/noisevpn-release.jks
+          {
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "${KEY_ALIAS:-noisevpn}"
+            printf 'storeFile=noisevpn-release.jks\n'
+          } > android/key.properties
+          keytool -list -keystore android/app/noisevpn-release.jks -storepass "$KEYSTORE_PASSWORD" -alias "${KEY_ALIAS:-noisevpn}" > /dev/null \
+            || { echo "::error::The keystore or its password/alias in GitHub Secrets is wrong."; exit 1; }
+          echo "Release key ready."
+
+      - name: Build Android APK
+        run: flutter build apk --release --build-number=${{ github.run_number }} --dart-define=APP_BUILD=${{ github.run_number }}
+
+      - name: Show APK signing certificate
+        run: keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner|SHA256:" || true
+
+      - name: Rename APK
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            "$GITHUB_WORKSPACE/noise_vpn_android_build_${{ github.run_number }}.apk"
+
+      # The release is published once, with every file, by the publish job
+      # (releases are immutable: nothing can be added after publishing).
+      - name: Keep the android build for the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: noise_vpn_android_build_${{ github.run_number }}.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: [build_macos, build_windows, build_android]
+    # Publish whatever was built, even if one platform failed.
+    if: always()
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: build-${{ github.run_number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Collect the builds
+        uses: actions/download-artifact@v4
+        # A failed platform has no artifact; publish the others.
+        continue-on-error: true
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
+        run: |
+          shopt -s nullglob
+          FILES=(dist/*)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "::error::No platform built successfully; nothing to release."
+            exit 1
+          fi
+          if gh release view "$TAG" -R "$REPO" > /dev/null 2>&1; then
+            # A re-run after the release went out: immutable, so leave it.
+            echo "::warning::$TAG is already published; it can't be changed."
+            exit 0
+          fi
+          ls -lh dist
+
+          has() { [ -f "dist/$1" ]; }
+          row() {
+            if has "$1"; then
+              echo "| $2 | \`$1\` | ✅ |"
+            else
+              echo "| $2 | — | ❌ failed |"
+            fi
+          }
+
+          {
+            echo "## 🛡️ Noise VPN Release — Build #${{ github.run_number }}"
+            echo
+            echo "| Platform | File | Status |"
+            echo "|----------|------|--------|"
+            row "noise_vpn_mac_installer_${{ github.run_number }}.pkg" "🍎 macOS"
+            row "noise_vpn_windows_setup_${{ github.run_number }}.exe" "🪟 Windows"
+            row "noise_vpn_android_build_${{ github.run_number }}.apk" "🤖 Android"
+            echo
+            echo "### Install or update"
+            echo "The same file installs the app the first time and updates it after that. Your settings are kept."
+            echo
+            echo "**Windows:** run the \`.exe\`. If SmartScreen shows a warning, click **More info → Run anyway**."
+            echo "The app asks for administrator rights when it opens; VPN mode on Windows needs them."
+            echo
+            echo "**macOS:** open the \`.pkg\`. If macOS blocks it, go to **System Settings → Privacy & Security** and click **Open Anyway** (on macOS 13–14 you can also right-click the file → **Open**)."
+          } > notes.md
+
+          # With files, gh creates a draft, uploads them, then publishes:
+          # the way immutable releases require.
+          gh release create "$TAG" "${FILES[@]}" \
+            -R "$REPO" \
+            --target "$GITHUB_SHA" \
+            --title "Noise VPN Release Build ${{ github.run_number }}" \
+            --notes-file notes.md

@@ -231,7 +231,7 @@ class HomeScreen extends ConsumerWidget {
 String? _failureOf(S s, VpnFailure? failure) => switch (failure) {
       VpnFailure.unsupported => s.notAvailableOn(AppConfig.platformName),
       VpnFailure.noServers => s.errNoServers,
-      VpnFailure.permissionDenied => s.errPermission,
+      VpnFailure.permissionDenied => AppConfig.platformName == 'macOS' ? s.errMacAdmin : s.errPermission,
       VpnFailure.needsAdmin => s.errNeedsAdmin,
       VpnFailure.startFailed => s.errConnect,
       VpnFailure.timeout => s.errTimeout,

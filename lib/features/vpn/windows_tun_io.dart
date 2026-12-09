@@ -5,12 +5,14 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'mac_tun_io.dart';
 import 'split_tunnel.dart';
 import 'vpn_backend.dart';
 import 'windows_tun.dart';
 import 'windows_tun_config.dart';
 
 WindowsTunEngine? createWindowsTunEngine() {
+  if (Platform.isMacOS) return createMacTunEngine();
   if (!Platform.isWindows) return null;
   final dir = '${File(Platform.resolvedExecutable).parent.path}\\xray';
   final xray = File('$dir\\xray.exe');
@@ -85,6 +87,7 @@ class _SingBoxTun implements WindowsTunEngine {
     while (DateTime.now().isBefore(end) && !exited) {
       try {
         final s = await Socket.connect(InternetAddress.loopbackIPv4, port, timeout: const Duration(milliseconds: 300));
+        unawaited(s.done.then((_) {}, onError: (_) {}));
         s.destroy();
         return true;
       } catch (_) {

@@ -52,3 +52,8 @@ env.json
 
 # FVM Version Cache
 .fvm/
+# Universal builds from an earlier fetch_runtime.sh (the repo keeps one file
+# per architecture: a universal sing-box is over GitHub's 100 MB limit).
+/macos/xray/xray
+/macos/xray/sing-box
+/macos/xray/LICENSE.xray
