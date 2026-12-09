@@ -117,12 +117,31 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
+      # VPN (TUN) mode on macOS runs Xray + sing-box (no Network Extension,
+      # so no paid Apple Developer account). They're in macos/xray (one file
+      # per architecture); the Runner build phase "Bundle VPN runtime" merges
+      # them and copies them into the app. This step only downloads them
+      # (SHA-256 pinned) if they're missing.
+      - name: Check macOS VPN runtime (Xray + sing-box)
+        run: bash macos/xray/fetch_runtime.sh
+
       - name: Build macOS
         run: |
           flutter build macos --release \
             --build-name=${{ steps.ver.outputs.name }} \
             --build-number=${{ github.run_number }} \
             --dart-define=APP_BUILD=${{ github.run_number }}
+
+      - name: Check the VPN runtime is in the app
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          for f in Contents/MacOS/xray Contents/MacOS/sing-box \
+                   Contents/Resources/xray/geoip.dat Contents/Resources/xray/geosite.dat \
+                   Contents/Resources/xray/noise-tun.sh; do
+            [ -f "$APP_PATH/$f" ] || { echo "::error::$f missing from the app"; exit 1; }
+          done
+          lipo -info "$APP_PATH/Contents/MacOS/xray" "$APP_PATH/Contents/MacOS/sing-box"
 
       - name: Build macOS installer (.pkg)
         env:
@@ -137,7 +156,8 @@ jobs:
           echo "App: $APP_NAME  ($BUNDLE_ID)  version $VERSION"
 
           # Ad-hoc sign the whole bundle. Without this, an unsigned app reads as
-          # "damaged" on Apple Silicon. Entitlements are unchanged (none, as before).
+          # "damaged" on Apple Silicon. No entitlements: the app isn't
+          # sandboxed (the VPN engine starts Xray and sing-box).
           codesign --force --deep --sign - "$APP_PATH"
           codesign --verify --deep --strict "$APP_PATH"
 
@@ -148,6 +168,9 @@ jobs:
           # so the update is a clean replace (no leftover files from old versions).
           cat > pkg/scripts/preinstall <<EOF
           #!/bin/bash
+          # The VPN helper (root) stops sing-box and restores the system DNS
+          # when it gets TERM: give it time before anything is killed hard.
+          pkill -TERM -f "/Library/PrivilegedHelperTools/noisevpn/noise-tun.sh" 2>/dev/null && sleep 4
           pkill -f "/Applications/$APP_NAME/Contents/" 2>/dev/null || true
           sleep 1
           pkill -9 -f "/Applications/$APP_NAME/Contents/" 2>/dev/null || true

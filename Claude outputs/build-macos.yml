@@ -118,10 +118,11 @@ jobs:
         run: flutter pub get
 
       # VPN (TUN) mode on macOS runs Xray + sing-box (no Network Extension,
-      # so no paid Apple Developer account). The Runner build phase
-      # "Bundle VPN runtime" copies them into the app; every file is pinned
-      # by SHA-256 in fetch_runtime.sh.
-      - name: Fetch macOS VPN runtime (Xray + sing-box)
+      # so no paid Apple Developer account). They're in macos/xray (one file
+      # per architecture); the Runner build phase "Bundle VPN runtime" merges
+      # them and copies them into the app. This step only downloads them
+      # (SHA-256 pinned) if they're missing.
+      - name: Check macOS VPN runtime (Xray + sing-box)
         run: bash macos/xray/fetch_runtime.sh
 
       - name: Build macOS
@@ -167,9 +168,9 @@ jobs:
           # so the update is a clean replace (no leftover files from old versions).
           cat > pkg/scripts/preinstall <<EOF
           #!/bin/bash
-          # The VPN runner (root) restores the system DNS when it gets TERM:
-          # give it time before anything is killed hard.
-          pkill -TERM -f "/Applications/$APP_NAME/Contents/Resources/xray/noise-tun.sh" 2>/dev/null && sleep 4
+          # The VPN helper (root) stops sing-box and restores the system DNS
+          # when it gets TERM: give it time before anything is killed hard.
+          pkill -TERM -f "/Library/PrivilegedHelperTools/noisevpn/noise-tun.sh" 2>/dev/null && sleep 4
           pkill -f "/Applications/$APP_NAME/Contents/" 2>/dev/null || true
           sleep 1
           pkill -9 -f "/Applications/$APP_NAME/Contents/" 2>/dev/null || true
