@@ -17,7 +17,7 @@ dependencies:
   shared_preferences: ^2.3.3
   http: ^1.2.2
   path_provider: ^2.1.4
-  flutter_vless: 1.1.7
+  flutter_vless: ^1.1.8+1
   mobile_scanner: ^7.5.0
   image_picker: ^1.2.4
   qr_flutter: ^4.1.0
