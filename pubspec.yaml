@@ -1,7 +1,7 @@
 name: noisevpn
 description: "Noise VPN client."
 publish_to: 'none'
-version: 1.5.0+32
+version: 1.5.1+33
 
 environment:
   sdk: ^3.9.0
