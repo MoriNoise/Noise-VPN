@@ -133,6 +133,10 @@ class VpnController extends Notifier<VpnState> {
   /// From a granted permission to the engine's "connected".
   static const _connectTimeout = Duration(seconds: 25);
 
+  /// iOS: flutter_vless 1.1.9 keeps one start alive for up to 30 s while the
+  /// network changes (Wi-Fi to mobile data), so the app must wait longer.
+  static const _iosConnectTimeout = Duration(seconds: 40);
+
   /// On Windows and macOS, start() only returns once the whole native
   /// startup is done: Core preflight, then (VPN mode) the Wintun adapter or
   /// Packet Tunnel, firewall rules and a packet-path probe. flutter_vless
@@ -143,7 +147,11 @@ class VpnController extends Notifier<VpnState> {
   static bool get _desktop =>
       !kIsWeb && (defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.macOS);
   static Duration get _startTimeout => _desktop ? const Duration(seconds: 90) : _callTimeout;
-  static Duration get _startGuard => _desktop ? const Duration(seconds: 100) : _connectTimeout;
+  static Duration get _startGuard {
+    if (_desktop) return const Duration(seconds: 100);
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) return _iosConnectTimeout;
+    return _connectTimeout;
+  }
 
   StreamSubscription<VpnStatusEvent>? _sub;
   Timer? _stopGuard;

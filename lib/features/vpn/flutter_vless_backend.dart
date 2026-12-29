@@ -123,6 +123,11 @@ class FlutterVlessBackend implements VpnBackend {
     final vless = FlutterVless(onStatusChanged: _onStatus, options: options);
     await vless
         .initializeVless(
+          // Android: the status bar icon of the VPN notification. The plugin's
+          // default (mipmap/ic_launcher) doesn't exist in this app, so Android
+          // showed its generic "i". File: res/drawable/ic_stat_noise.xml.
+          notificationIconResourceType: _android ? 'drawable' : null,
+          notificationIconResourceName: _android ? 'ic_stat_noise' : null,
           providerBundleIdentifier: AppConfig.appleBundleId,
           groupIdentifier: AppConfig.appleGroupId,
           // iOS shares the profile's Keychain item with the tunnel through

@@ -651,7 +651,7 @@ class _AboutCard extends ConsumerWidget {
           CardHeader(icon: Icons.info_outline_rounded, title: s.about, subtitle: AppInfo.name),
           const SizedBox(height: 8),
           row(s.version('').trim(), s.n(AppInfo.displayVersion)),
-          row(s.engine, 'flutter_vless 1.1.7'),
+          row(s.engine, 'flutter_vless 1.1.9+1'),
           if (core != null) row(s.xrayCore, core),
         ],
       ),
